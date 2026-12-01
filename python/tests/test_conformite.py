@@ -3,8 +3,8 @@
 conformite/cas/*.json, l'ordre des clés, la neutralité du code, la syntaxe de
 Python 3.9 et les données embarquées.
 
-KAAYEZI_CONFORMITE désigne un autre dossier de conformité (celui de
-kaayezi-api, par exemple) ; un jeu dont un export manque est sauté, et dit.
+KAAYEZI_CONFORMITE désigne un autre dossier de conformité (un jeu plus
+complet tenu par les mainteneurs, par exemple) ; un jeu dont un export manque est sauté, et dit.
 """
 
 import ast
@@ -17,10 +17,16 @@ import unittest
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-SOURCES = ICI.parent / "src" / "kaayezi_phone"
-sys.path.insert(0, str(ICI.parent / "src"))
+# KAAYEZI_PAQUET_INSTALLE=1 : on teste le paquet installé (la roue construite
+# par la CI), pas les sources.
+INSTALLE = bool(os.environ.get("KAAYEZI_PAQUET_INSTALLE"))
+if not INSTALLE:
+    sys.path.insert(0, str(ICI.parent / "src"))
 
+import kaayezi_phone  # noqa: E402
 from kaayezi_phone import InvalidExportError, Referential, embedded, embedded_versions  # noqa: E402
+
+SOURCES = Path(kaayezi_phone.__file__).resolve().parent
 
 DOSSIER = Path(os.environ.get("KAAYEZI_CONFORMITE", ICI.parent.parent / "conformite"))
 
@@ -63,6 +69,10 @@ class Conformite(unittest.TestCase):
 
 
 class Code(unittest.TestCase):
+    def test_on_teste_bien_ce_qu_on_croit_tester(self):
+        dans_les_sources = (ICI.parent / "src").resolve() in SOURCES.parents
+        self.assertEqual(dans_les_sources, not INSTALLE, f"kaayezi_phone chargé depuis {SOURCES}")
+
     def test_le_code_ne_nomme_aucun_pays(self):
         interdits = re.compile(r"\b(CM|237|camtel|mtn|orange|nexttel|viettel|MOMO|cameroun|cameroon)\b", re.I)
         for fichier in SOURCES.glob("*.py"):
@@ -75,6 +85,10 @@ class Code(unittest.TestCase):
 
 
 class Donnees(unittest.TestCase):
+    def test_le_paquet_porte_ses_types_sa_doc_et_ses_licences(self):
+        for nom in ["py.typed", "llms.txt", "donnees/manifest.json", "donnees/LICENSE"]:
+            self.assertTrue((SOURCES / nom).is_file(), nom)
+
     def test_les_donnees_embarquees_ont_leur_empreinte_et_se_chargent(self):
         manifeste = json.loads((SOURCES / "donnees" / "manifest.json").read_text(encoding="utf-8"))
         for entree in manifeste["exports"]:

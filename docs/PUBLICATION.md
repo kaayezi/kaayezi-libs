@@ -1,211 +1,406 @@
 # Publier les trois paquets
 
-> Pour les mainteneurs. **Rien de ce qui suit n'a été exécuté** : aucun
-> compte, aucun dépôt distant, aucune publication n'existe au 2026-12-01.
-> Ce document dit comment faire le jour venu, et comment chaque publication
-> du référentiel deviendra une version des paquets.
+> Pour les mainteneurs. Le guide pas à pas, champ par champ, relevé le
+> 2026-12-02 dans la documentation de npm, de PyPI, de Packagist et de
+> GitHub. Une interface change : un libellé qui ne correspond plus se
+> signale ici, par une demande de fusion.
 
-## 1. Ce qui doit exister d'abord
+**Le principe.** Un seul dépôt GitHub, trois registres, **une étiquette
+`vX.Y.Z` = une version des trois paquets**. Aucun jeton n'est stocké nulle
+part :
 
-Doumba Jean Calvain crée lui-même chaque compte ; les noms étaient libres le
-2026-12-01, à revérifier le jour même.
-
-| Quoi | Où | Pour quoi |
+| Registre | Paquet | Comment il publie |
 |---|---|---|
-| L'organisation `kaayezi` | GitHub | Héberger `kaayezi/kaayezi-libs` (ce dépôt, public) et `kaayezi/phone-php` (le dépôt divisé que lit Packagist, section 4) |
-| L'organisation `kaayezi` | npm | La portée `@kaayezi` du paquet `@kaayezi/phone` |
-| Un compte, puis un éditeur de confiance en attente pour `kaayezi-phone` | PyPI | Publier depuis GitHub Actions sans jeton (section 5) |
-| Un compte relié à GitHub | Packagist | Déclarer `kaayezi/phone` depuis `kaayezi/phone-php` |
-| Une adresse de contact | le domaine, une fois acheté | Le code de conduite et les signalements privés la citent |
+| PyPI | `kaayezi-phone` | Publication de confiance (OIDC) depuis `publication.yml`, après l'approbation d'un mainteneur dans l'environnement GitHub `pypi` |
+| npm | `@kaayezi/phone` | La **première** version à la main (npm l'exige : un paquet doit exister avant qu'on lui déclare un éditeur de confiance). Ensuite : `npm stage publish` depuis la CI (OIDC), approbation dans l'environnement `npm`, puis approbation finale sur npmjs.com avec la double authentification |
+| Packagist | `kaayezi/phone` | Lit l'étiquette git par son crochet GitHub : rien à lancer. `composer.json` est à la racine du dépôt ; `.gitattributes` ne laisse partir que le paquet PHP (`outils/verifier_paquet_php.py` le contrôle) |
 
-Double authentification partout. Chaque compte appartient à DaDa SARL,
-jamais à une personne seule, et n'est relié à aucun compte de Dada.
+Les noms ci-dessous (`kaayezi`, `kaayezi-libs`, `publication.yml`, `npm`,
+`pypi`) sont écrits dans le dépôt (`js/package.json`, `composer.json`,
+`python/pyproject.toml`, les flux). **Si l'un est pris** sur un service,
+s'arrêter : tout le dépôt doit changer avec lui.
 
-**Accords à obtenir avant la première version** (aucune n'est installée ici) :
+---
 
-| Dépendance | Rôle | Version | Licence | Taille |
-|---|---|---|---|---|
-| `typescript` | Dépendance de développement de `js/` : compiler `src/index.ts` en ESM avec ses types (`npm run build`) | 5.9.3 (celle de `kaayezi-web`) | Apache-2.0 | 23 Mo installée (mesurée dans `kaayezi-web/node_modules`) |
-| `setuptools` | Outil de construction de `python/` (table `[build-system]`, absente exprès) | 77 ou plus | MIT | à mesurer au téléchargement |
-| Les actions GitHub de la section 7 | Construire et publier depuis la CI | épinglées par SHA de commit | celles de chaque action | sans objet |
+## Partie A · Préparer, sans rien publier (maintenant)
 
-Le texte officiel de la licence CC BY 4.0 (`legalcode.txt`, sur
-creativecommons.org) se pose aussi dans `donnees/LICENSE`, qui n'en donne
-aujourd'hui que l'adresse : un téléchargement, donc avec son accord.
+Le dépôt reste **privé** jusqu'au jour de la première version : le nom
+Kaayezi n'est pas encore protégé (recherche d'antériorité OAPI, domaines).
+Rien de cette partie ne rend quoi que ce soit public.
 
-## 2. Quand publier la première fois
+### A1. GitHub : l'organisation
 
-**Recommandation : attendre la première publication du référentiel
-camerounais.** Aujourd'hui `donnees/` est vide (aucune version CM publiée,
-les preuves terrain manquent) ; un paquet sans données ne sert qu'à qui
-charge ses propres exports. La version 0.1.0 partira donc avec `CM` embarqué.
+1. github.com, en haut à droite : **+** puis **New organization**, puis le
+   plan **Free**.
+2. Champs :
 
-## 3. Les versions
+   | Champ | Valeur |
+   |---|---|
+   | Organization name | `kaayezi` |
+   | Contact email | l'adresse de contact de Kaayezi (celle de Doumba Jean Calvain en attendant le domaine) |
+   | This organization belongs to | **A business or institution** |
+   | Name of business or institution | `DaDa SARL` |
 
-- **Une seule version pour les trois paquets**, en semver, posée par
-  `python3 outils/version.py 0.1.1` (npm et PyPI) et par l'étiquette git
-  `v0.1.1` (Packagist).
-- **Une nouvelle publication du référentiel** : version corrective
-  (`0.1.0` vers `0.1.1`). La réponse garde sa forme ; seules les données
-  changent, et `referential_version` le dit.
-- **Une correction ou un ajout dans le code** : corrective ou mineure selon
-  semver.
-- **Un nouveau format d'export** (format 2) : majeure.
-- On ne retire jamais une version publiée (`npm unpublish`, suppression sur
-  PyPI) : on en publie une nouvelle.
+3. Dans l'organisation : **Settings**, **Authentication security**, cocher
+   **Require two-factor authentication for everyone in the kaayezi
+   organization**.
+4. **Settings**, **Member privileges** : **Base permissions** à **No
+   permission** (chacun reçoit ses droits dépôt par dépôt).
 
-## 4. Packagist : le dépôt divisé
+### A2. GitHub : le dépôt
 
-Packagist lit `composer.json` à la racine d'un dépôt, et les versions dans
-ses étiquettes. Le paquet PHP vit dans `php/` : il lui faut donc un dépôt à
-lui, **en lecture seule**, refait à chaque version depuis ce dépôt.
+1. Dans l'organisation : **New repository**.
 
-```bash
-git subtree split --prefix=php -b paquet-php
-git push git@github.com:kaayezi/phone-php.git paquet-php:main
-git push git@github.com:kaayezi/phone-php.git paquet-php:refs/tags/v0.1.1
-```
+   | Champ | Valeur |
+   |---|---|
+   | Owner | `kaayezi` |
+   | Repository name | `kaayezi-libs` |
+   | Description | `Valider et classer des numéros de téléphone hors ligne (npm, Composer, PyPI) · Offline phone number validation and classification` |
+   | Visibility | **Private** (public le jour de la première version, B2) |
+   | Add a README, .gitignore, license | **rien** : le dépôt doit être vide |
 
-`php/` contient tout ce que le paquet doit porter : `src/`, `donnees/` (les
-exports et leur licence), `LICENSE`, `README.md`, `composer.json`. Ensuite,
-une seule fois : déclarer `https://github.com/kaayezi/phone-php` sur
-Packagist, qui suit ensuite les étiquettes par l'intégration GitHub. Le
-dépôt divisé n'accepte aucune demande de fusion : sa description renvoie
-ici.
-
-## 5. npm et PyPI
-
-**npm, avec provenance.** Depuis GitHub Actions (permission
-`id-token: write`), dans `js/` :
-
-```bash
-npm ci            # installe typescript, une fois accordé
-npm run build     # dist/index.js et dist/index.d.ts
-npm test
-npm publish --provenance --access public
-```
-
-`--provenance` relie le paquet publié au commit et au flux qui l'ont
-construit. npm propose aussi la publication de confiance (OIDC, sans
-jeton) : la préférer si elle est disponible pour le paquet. Si npm exige que
-le paquet existe avant d'y attacher un éditeur de confiance, la toute
-première version part avec un jeton granulaire à durée courte, révoqué
-aussitôt : à vérifier le jour même dans la documentation de npm.
-
-**PyPI, par publication de confiance.** Sur PyPI, déclarer un éditeur de
-confiance **en attente** pour le projet `kaayezi-phone` : propriétaire
-`kaayezi`, dépôt `kaayezi-libs`, flux `publier.yml`, environnement `pypi`.
-Aucun jeton n'est créé ni stocké. Le flux construit dans `python/`
-(`python -m build`, une fois l'outil accordé) puis publie avec l'action
-officielle de PyPA.
-
-## 6. Chaque publication du référentiel déclenche une version
-
-1. La console publie `CM 2026.12.1` ; la page de la publication donne
-   l'empreinte SHA-256 du fichier (le pointeur).
-2. Un mainteneur pose la version, empreinte vérifiée deux fois (calculée,
-   puis comparée à l'ETag de l'API et à celle de la console) :
+2. Pousser le dépôt local (depuis `kaayezi-workspace/kaayezi-libs`) :
 
    ```bash
-   python3 outils/recuperer_version.py --api https://<hôte>/v1 --libelle "CM 2026.12.1" --sha256 <empreinte>
-   python3 outils/embarquer.py
-   sh outils/tout_tester.sh
-   python3 outils/version.py 0.1.1
-   git commit -s -am "Données : CM 2026.12.1"
-   git tag v0.1.1
+   git remote add origin git@github.com:kaayezi/kaayezi-libs.git
+   git push -u origin main
    ```
 
-   Sur le poste où tourne l'API, `--depot <dossier des versions>` remplace
-   `--api`. Le script refuse tout export qui n'est pas une publication
-   (graine, pays fictif), qui n'a pas le libellé demandé ou dont l'empreinte
-   diffère.
-3. L'étiquette lance le flux de publication (section 7) : npm, PyPI, puis
-   le dépôt divisé pour Packagist.
-4. **Un retour arrière** dans l'API est une nouvelle publication d'un export
-   existant : il redevient une nouvelle version corrective des paquets,
-   jamais un retrait.
+3. **About** (roue dentée à droite de la page du dépôt) : **Topics**
+   `phone-number`, `e164`, `validation`, `mobile-money`, `offline` ;
+   **Website** vide tant que le domaine n'est pas acheté.
 
-**Plus tard, sans main** : à la publication, l'API pourra appeler
-`repository_dispatch` sur ce dépôt avec le libellé et l'empreinte, et un
-flux fera les étapes 2 et 3 jusqu'à une demande de fusion que relit un
-mainteneur. Il faudra pour cela un jeton GitHub côté API : une ressource de
-plus à décider, pas avant que le rythme des publications le justifie.
+### A3. GitHub : les réglages du dépôt
 
-## 7. Le flux de publication (esquisse, non active)
+**Settings, General**
 
-À poser dans `.github/workflows/publier.yml` le jour de la première
-version, chaque action épinglée par le SHA de son commit au moment de
-l'écrire. Il n'est pas dans le dépôt aujourd'hui, pour que rien ne parte
-par erreur.
+- **Features** : décocher **Wikis** ; garder **Issues**.
+- **Pull Requests** : seul **Allow squash merging** coché ; cocher
+  **Always suggest updating pull request branches** et **Automatically
+  delete head branches**.
 
-```yaml
-name: publier
-on:
-  push:
-    tags: ["v*"]
-permissions:
-  contents: read
-jobs:
-  tester:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@<sha>
-      - uses: actions/setup-node@<sha>
-        with: { node-version: "22" }
-      - uses: shivammathur/setup-php@<sha>
-        with: { php-version: "8.1" }
-      - uses: actions/setup-python@<sha>
-        with: { python-version: "3.9" }
-      - run: sh outils/tout_tester.sh
-  npm:
-    needs: tester
-    runs-on: ubuntu-latest
-    permissions: { contents: read, id-token: write }
-    steps:
-      - uses: actions/checkout@<sha>
-      - uses: actions/setup-node@<sha>
-        with: { node-version: "22", registry-url: "https://registry.npmjs.org" }
-      - run: npm ci && npm run build && npm publish --provenance --access public
-        working-directory: js
-  pypi:
-    needs: tester
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions: { contents: read, id-token: write }
-    steps:
-      - uses: actions/checkout@<sha>
-      - uses: actions/setup-python@<sha>
-        with: { python-version: "3.12" }
-      - run: python -m pip install build && python -m build
-        working-directory: python
-      - uses: pypa/gh-action-pypi-publish@<sha>
-        with: { packages-dir: python/dist }
-  packagist:
-    needs: tester
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@<sha>
-        with: { fetch-depth: 0 }
-      - run: |
-          git subtree split --prefix=php -b paquet-php
-          git push "https://x-access-token:${{ secrets.PHONE_PHP_TOKEN }}@github.com/kaayezi/phone-php.git" paquet-php:main
-          git push "https://x-access-token:${{ secrets.PHONE_PHP_TOKEN }}@github.com/kaayezi/phone-php.git" "paquet-php:refs/tags/${GITHUB_REF_NAME}"
+**Settings, Actions, General**
+
+- **Actions permissions** : **Allow kaayezi, and select non-kaayezi,
+  actions and reusable workflows**, cocher **Allow actions created by
+  GitHub**, et dans la liste : `shivammathur/setup-php@*,
+  pypa/gh-action-pypi-publish@*`.
+- Cocher **Require actions to be pinned to a full-length commit SHA**
+  (toutes les actions du dépôt le sont déjà).
+- **Fork pull request workflows from outside collaborators** : **Require
+  approval for all external contributors**.
+- **Workflow permissions** : **Read repository contents and packages
+  permissions** ; décocher **Allow GitHub Actions to create and approve pull
+  requests**.
+
+La protection des branches, des étiquettes et la sécurité avancée
+attendent que le dépôt soit public (B3) : sur le plan gratuit, GitHub ne
+les applique qu'aux dépôts publics.
+
+### A4. npm : l'organisation
+
+Le compte et sa double authentification existent déjà (2026-12-02).
+
+1. npmjs.com, l'avatar du compte, **Add Organization**.
+2. **Name** : `kaayezi` (ce sera la portée `@kaayezi`). Choisir le plan
+   gratuit **Unlimited public packages**, puis **Create**.
+3. Page d'invitation : ne rien remplir, **Continue**.
+4. Dans l'organisation : onglet **Members**, **Enable 2FA Enforcement**.
+
+Rien d'autre : le paquet `@kaayezi/phone` naîtra à la première version (B8).
+
+### A5. PyPI : le compte et l'éditeur de confiance
+
+1. <https://pypi.org/account/register/> : **Name** (Doumba Jean Calvain),
+   **Email address**, **Username**, **Password**. Confirmer l'adresse par le
+   courriel reçu.
+2. La double authentification est obligatoire pour publier : **Account
+   settings**, **Two factor authentication (2FA)**, **Add 2FA with
+   authentication application** (ou une clé de sécurité). Générer les
+   **codes de récupération** et les ranger hors de la machine.
+3. **Your account**, **Publishing**, section **Add a new pending
+   publisher**, onglet **GitHub** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Project Name | `kaayezi-phone` |
+   | Owner | `kaayezi` |
+   | Repository name | `kaayezi-libs` |
+   | Workflow name | `publication.yml` |
+   | Environment name | `pypi` |
+
+   Puis **Add**. Un éditeur en attente **ne réserve pas le nom** : il crée
+   le projet à la première publication. Il fonctionne alors que le dépôt est
+   encore privé.
+
+### A6. Packagist : relier GitHub
+
+Le compte et sa double authentification existent déjà (2026-12-02).
+
+1. Sur packagist.org, dans le profil : relier le compte GitHub (connexion
+   par GitHub). C'est ce lien qui posera le crochet de mise à jour.
+2. Sur GitHub : **Settings** (du compte personnel), **Applications**, **Authorized
+   OAuth Apps**, **Packagist**, puis dans **Organization access** :
+   **Grant** sur `kaayezi`.
+
+Ne pas déclarer le paquet maintenant : Packagist exige un dépôt public (B5).
+
+### A7. Le premier passage de la CI
+
+Le `git push` d'A2 lance **CI** (onglet **Actions**). Tout doit être vert :
+contrôles, PHP 8.1 à 8.5, le paquet npm installé sur Node 18 à 24, la roue
+Python installée sur Python 3.9 à 3.14. **Cette CI n'a encore jamais
+tourné** : un rouge au premier passage se corrige avant tout le reste.
+
+
+---
+
+## Partie B · La première version, 0.1.0 (le jour où CM est publié)
+
+**On ne publie pas un paquet sans données** : la 0.1.0 part avec la
+première version publiée du référentiel camerounais.
+
+### B1. Embarquer les données
+
+Sur une branche, depuis `kaayezi-libs` :
+
+```bash
+git switch -c donnees/cm-2026-12-1
+python3 outils/recuperer_version.py --api https://<hôte de l'API>/v1 --libelle "CM 2026.12.1" --sha256 <empreinte>
+python3 outils/embarquer.py
+sh outils/tout_tester.sh
 ```
 
-La CI des demandes de fusion (un autre flux) rejoue `outils/tout_tester.sh`
-sur PHP 8.1 et la dernière, Node 22 et la dernière, Python 3.9 et la
-dernière ; elle refuse un commit sans `Signed-off-by` (vérification DCO) et
-toute demande de fusion qui touche `donnees/`, `*/donnees/` ou
-`conformite/`.
+L'empreinte vient de la page de la publication dans la console ; le script
+la recompare au fichier et à l'ETag de l'API. Sur le poste de l'API,
+`--depot <dossier des versions>` remplace `--api`.
 
-## 8. Avant d'ouvrir le dépôt au public
+Dans `CHANGELOG.md`, remplacer `## [0.1.0] · non publiée · unreleased` par
+`## [0.1.0] · 2026-MM-JJ` et ajouter la ligne des données. Puis :
 
-- [ ] Les comptes de la section 1 existent ; les accords sont donnés.
+```bash
+git add -A && git commit -s -m "Données : CM 2026.12.1, version 0.1.0"
+git push -u origin donnees/cm-2026-12-1
+```
+
+Ouvrir la demande de fusion, attendre la CI verte, fusionner (squash).
+
+### B2. Rendre le dépôt public
+
+Avant, cocher la liste de la section E. Puis **Settings**, **General**,
+**Danger Zone**, **Change repository visibility**, **Change visibility**,
+**Make public**.
+
+### B3. Protéger le dépôt
+
+**Settings, Advanced Security** (ou **Code security**) : activer **Private
+vulnerability reporting** (`SECURITY.md` y renvoie), **Dependabot alerts**,
+**Dependabot security updates**, **Secret scanning** et **Push protection**.
+
+**Settings, Rules, Rulesets, New ruleset, New branch ruleset**
+
+| Champ | Valeur |
+|---|---|
+| Ruleset Name | `main` |
+| Enforcement status | **Active** |
+| Bypass list | vide |
+| Target branches | **Add target**, **Include default branch** |
+| Restrict deletions | coché |
+| Require a pull request before merging | coché, **Required approvals** : `0` tant qu'il n'y a qu'un mainteneur, `1` dès le second |
+| Require status checks to pass | coché, **Add checks** : chaque contrôle de la CI (« Contrôles du dépôt », « PHP 8.1 » à « PHP 8.5 », etc.), tels que les liste le dernier passage |
+| Block force pushes | coché |
+
+**Settings, Rules, Rulesets, New ruleset, New tag ruleset**
+
+| Champ | Valeur |
+|---|---|
+| Ruleset Name | `versions` |
+| Enforcement status | **Active** |
+| Bypass list | **Add bypass**, **Repository admin** |
+| Target tags | **Add target**, **Include by pattern**, `v*` |
+| Restrict creations | coché (seuls les administrateurs posent une version) |
+| Restrict updates | coché (une version ne se déplace jamais) |
+| Restrict deletions | coché |
+| Block force pushes | coché |
+
+### B4. Les environnements de publication
+
+Ils n'existent sur le plan gratuit que pour un dépôt public : maintenant
+seulement. **Settings**, **Environments**, **New environment**, deux fois :
+
+| Champ | `pypi` | `npm` |
+|---|---|---|
+| Name | `pypi` | `npm` |
+| Required reviewers | coché, l'identifiant GitHub du mainteneur | pareil |
+| Prevent self-review | **décoché** tant qu'il n'y a qu'un mainteneur (coché, il ne pourrait jamais approuver sa propre version) | **décoché** |
+| Wait timer | décoché | décoché |
+| Allow administrators to bypass configured protection rules | **décoché** | **décoché** |
+| Deployment branches and tags | **Selected branches and tags**, **Add deployment branch or tag rule**, **Ref type** : Tag, motif `v*`, **Add rule** | pareil |
+
+Puis **Save protection rules**. Aucun secret, aucune variable dans ces
+environnements.
+
+### B5. Packagist : déclarer le paquet
+
+1. <https://packagist.org/packages/submit>.
+2. **Repository URL** : `https://github.com/kaayezi/kaayezi-libs`, puis
+   **Check**, puis **Submit**. Packagist lit `composer.json` et crée
+   `kaayezi/phone` (le nom ne se change plus ensuite).
+3. Sur la page du paquet, aucun avertissement « not auto-updated » ne doit
+   paraître. S'il paraît, poser le crochet à la main : sur GitHub,
+   **Settings**, **Webhooks**, **Add webhook** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Payload URL | `https://packagist.org/api/github?username=<identifiant Packagist>` |
+   | Content type | `application/json` |
+   | Secret | l'**API Token** du compte, sur <https://packagist.org/profile/> |
+   | Which events | **Just the push event** |
+   | Active | coché |
+
+### B6. Poser l'étiquette
+
+Sur un `main` à jour et vert :
+
+```bash
+git switch main && git pull
+python3 outils/version.py --etiquette v0.1.0
+git tag -a v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+**L'étiquette est publique dès qu'elle est poussée** : Packagist la lit
+aussitôt, CI ou pas. D'où la règle : on n'étiquette qu'un commit de `main`
+déjà vert.
+
+### B7. Approuver PyPI
+
+L'onglet **Actions** montre **Publication** : contrôle de l'étiquette, CI
+complète, puis le travail **PyPI** attend. **Review deployments**, cocher
+`pypi`, **Approve and deploy**. Le travail **npm** est sauté (normal pour
+la première version) ; la **note de version GitHub** se crée avec les
+paquets construits en pièces jointes.
+
+Vérifier <https://pypi.org/project/kaayezi-phone/> : la version, et la
+mention de la publication de confiance et de ses attestations.
+
+### B8. npm : la première publication, à la main
+
+Publier **exactement** le paquet que la CI a construit et testé : le
+télécharger depuis la note de version GitHub `v0.1.0`
+(`kaayezi-phone-0.1.0.tgz`), puis :
+
+```bash
+npm login
+npm publish ./kaayezi-phone-0.1.0.tgz --access public
+```
+
+npm demande le code de double authentification. Cette version-là n'aura
+pas de provenance (publiée depuis un poste, pas depuis la CI) ; les suivantes l'auront.
+
+### B9. Vérifier les trois
+
+Dans un dossier jetable, hors de l'arbre de VS Code :
+
+```bash
+npm install @kaayezi/phone && node -e 'import("@kaayezi/phone").then(m => console.log(m.embeddedVersions()))'
+composer require kaayezi/phone
+python3 -m venv v && v/bin/pip install kaayezi-phone && v/bin/python -c 'import kaayezi_phone as k; print(k.embedded_versions())'
+```
+
+Chacun doit dire la même version du référentiel.
+
+---
+
+## Partie C · Automatiser npm (le jour de la version suivante)
+
+npm **périme** un éditeur de confiance qui n'a pas publié **dans les deux
+jours** de sa création : le déclarer le jour même où l'on étiquette la
+version suivante, pas avant.
+
+1. npmjs.com, paquet `@kaayezi/phone`, onglet **Settings**, section
+   **Trusted Publisher**, **Select your publisher** : **GitHub Actions**.
+
+   | Champ | Valeur |
+   |---|---|
+   | Organization or user | `kaayezi` |
+   | Repository | `kaayezi-libs` |
+   | Workflow filename | `publication.yml` |
+   | Environment name | `npm` |
+   | Allowed actions | **`npm stage publish` seulement** (pas `npm publish`) |
+
+   Tout est sensible à la casse et npm ne vérifie rien à l'enregistrement :
+   une faute ne se voit qu'à la publication.
+2. Même page, **Publishing access** : **Require two-factor authentication
+   and disallow tokens**, puis **Update Package Settings**.
+3. GitHub, **Settings**, **Secrets and variables**, **Actions**, onglet
+   **Variables**, **New repository variable** : **Name** `NPM_PUBLICATION`,
+   **Value** `automatique`, **Add variable**.
+4. Poser l'étiquette (section D). Après l'approbation des environnements
+   `pypi` et `npm`, la version attend sur npmjs.com : onglet **Staged
+   Packages** du paquet, **Approve**, code de double authentification. (En
+   ligne de commande : `npm stage list`, puis `npm stage approve <id>`.)
+
+---
+
+## Partie D · Chaque version ensuite
+
+1. Les changements arrivent par demandes de fusion ; pour des données :
+   B1, avec le nouveau libellé.
+2. Sur une branche : `python3 outils/version.py X.Y.Z` (npm, son verrou et
+   PyPI), la section `## [X.Y.Z] · date` du `CHANGELOG.md`, demande de
+   fusion, CI verte, fusion.
+3. B6 avec `vX.Y.Z`, puis approuver `pypi` et `npm` dans **Actions**, puis
+   **Approve** dans **Staged Packages** sur npmjs.com. Packagist suit seul.
+
+**Quelle version.** Une nouvelle publication du référentiel : corrective
+(`0.1.0` vers `0.1.1`), la réponse garde sa forme. Une correction ou un ajout
+de code : corrective ou mineure selon SemVer. Un nouveau format d'export
+(format 2) : majeure. Un retour arrière du référentiel est une nouvelle
+publication, donc une nouvelle version corrective.
+
+---
+
+## Partie E · Avant de rendre le dépôt public
+
 - [ ] L'adresse de contact est écrite dans `CODE_OF_CONDUCT.md`.
-- [ ] Le texte officiel de CC BY 4.0 est dans `donnees/LICENSE`.
-- [ ] Le signalement privé de vulnérabilité est activé sur le dépôt GitHub.
-- [ ] La CI des demandes de fusion tourne (section 7).
-- [ ] `conformite/` a zéro écart avec sa source
-      (`python3 outils/verifier_conformite.py`).
-- [ ] Aucun export d'un vrai pays n'est dans l'histoire git avant sa
-      publication (`git log --all --stat -- donnees/`).
+- [ ] Le texte officiel de CC BY 4.0 (`legalcode.txt` de creativecommons.org)
+      est dans `donnees/LICENSE` (un téléchargement : avec l'accord de Doumba Jean Calvain).
+- [ ] L'adresse publique de l'API remplace `<hôte de l'API>` là où elle
+      manque.
+- [ ] `python3 outils/verifier_conformite.py` dit « Zéro écart » sur le
+      poste des mainteneurs.
+- [ ] Aucun export d'un vrai pays dans l'histoire git avant sa publication :
+      `git log --all --stat -- donnees/`.
+
+---
+
+## Partie F · Si quelque chose tourne mal
+
+- **Une version fautive est sortie** : ne rien supprimer, publier la
+  suivante. Puis la marquer : npm,
+  `npm deprecate @kaayezi/phone@X.Y.Z "Utiliser X.Y.Z+1"` ; PyPI, page du
+  projet, **Manage**, **Releases**, **Options**, **Yank** ; Packagist n'a
+  pas de retrait : la version suivante suffit.
+- **La CI casse après l'étiquette** : rien ne part vers npm ni PyPI, mais
+  Packagist a déjà l'étiquette. Corriger, puis publier `X.Y.Z+1`. Ne jamais
+  déplacer une étiquette (le ruleset `versions` l'interdit).
+- **npm répond `ENEEDAUTH`** : comparer lettre à lettre l'éditeur de
+  confiance (section C) au fichier `publication.yml` et à
+  `repository.url` de `js/package.json` ; un éditeur créé il y a plus de
+  deux jours sans publication est périmé : le supprimer et le recréer.
+- **PyPI refuse l'éditeur** : l'environnement GitHub doit s'appeler
+  exactement `pypi`, et le flux `publication.yml`.
+
+---
+
+## Annexe · Les outils de construction
+
+Accordés par Doumba Jean Calvain le 2026-12-02. Aucun ne voyage avec les
+paquets, aucun ne s'installe sur le poste : la CI seule les télécharge.
+
+| Outil | Rôle | Version | Licence | Taille |
+|---|---|---|---|---|
+| `typescript` | Compiler `js/src` en ESM avec ses types (`npm pack` lance `prepack`) | 5.9.3, épinglée dans `js/package-lock.json` | Apache-2.0 | 23,6 Mo, aucune dépendance |
+| `flit_core` | Construire la roue et l'archive source de `python/` | 4.2.0, épinglée par empreinte dans `python/requirements-build.txt` | BSD-3-Clause | 48 Ko, aucune dépendance |
+| Actions GitHub | `checkout`, `setup-node`, `setup-python`, `upload-artifact`, `download-artifact`, `shivammathur/setup-php` 2.40.0, `pypa/gh-action-pypi-publish` 1.14.3 | épinglées par SHA de commit, tenues à jour par Dependabot | celles de chaque action | sans objet |

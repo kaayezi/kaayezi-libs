@@ -1,0 +1,20 @@
+# Tenir à jour les outils de la CI, jamais d'office : chaque mise à jour est
+# une demande de fusion, relue comme une autre. Les paquets n'ont aucune
+# dépendance à l'exécution.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /js
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /python
+    schedule:
+      interval: monthly
