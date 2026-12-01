@@ -1,7 +1,6 @@
-# La table [build-system] manque exprès : l'outil de construction (setuptools
-# 77 ou plus, pour `license` et `license-files`) est une dépendance de
-# construction, à accorder par Doumba Jean Calvain avant la première
-# publication (docs/PUBLICATION.md). À l'exécution : aucune.
+[build-system]
+requires = ["flit_core>=4.2,<5"]
+build-backend = "flit_core.buildapi"
 
 [project]
 name = "kaayezi-phone"
@@ -12,17 +11,34 @@ license = "MIT"
 license-files = ["LICENSE", "src/kaayezi_phone/donnees/LICENSE"]
 requires-python = ">=3.9"
 dependencies = []
-keywords = ["phone", "phone-number", "e164", "mobile-money", "validation", "kaayezi"]
+keywords = ["phone", "phone-number", "e164", "validation", "normalization", "mobile-money", "operator", "offline"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Natural Language :: French",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications :: Telephony",
+    "Topic :: Software Development :: Libraries",
     "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/kaayezi/kaayezi-libs"
+Documentation = "https://github.com/kaayezi/kaayezi-libs/tree/main/python#readme"
 Source = "https://github.com/kaayezi/kaayezi-libs/tree/main/python"
+Issues = "https://github.com/kaayezi/kaayezi-libs/issues"
+Changelog = "https://github.com/kaayezi/kaayezi-libs/blob/main/CHANGELOG.md"
 
-[tool.setuptools.package-data]
-kaayezi_phone = ["py.typed", "donnees/*.json", "donnees/LICENSE"]
+# flit_core prend le paquet sous src/ et tout ce qu'il contient (py.typed,
+# donnees/, llms.txt) ; l'archive source n'ajoute que les licences et le README.
+[tool.flit.sdist]
+exclude = ["tests/"]
