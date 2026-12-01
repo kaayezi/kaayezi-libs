@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "country": "XA",
+  "version": "XA 2026.11.1",
+  "origin": "fixture",
+  "published_at": "2026-11-25T00:00:00Z",
+  "license": "CC-BY-4.0",
+  "rules": {
+    "calling_code": "990",
+    "national_lengths": [8],
+    "trunk_prefix": null,
+    "international_prefixes": ["00"],
+    "display_groups": { "8": [2, 2, 2, 2] },
+    "legacy": [
+      { "length": 7, "until": "2019-01", "prepend": [{ "starts_with": ["4"], "add": "3" }, { "starts_with": [], "add": "7" }] }
+    ],
+    "short_codes": ["1XX"]
+  },
+  "operators": {
+    "alpha": { "name": "Alpha Mobile", "state": "active", "absorbed_by": null, "momo_rail": "ALPHA_MONEY_XA" },
+    "beta": { "name": "Beta Telecom", "state": "closed", "absorbed_by": null, "momo_rail": null },
+    "gamma": { "name": "Gamma", "state": "absorbed", "absorbed_by": "alpha", "momo_rail": "GAMMA_CASH_XA" }
+  },
+  "ranges": {
+    "3": { "type": "fixed_line", "operator": "alpha", "confidence": "regulator_only", "sources": ["regulator"] },
+    "30": { "type": "fixed_line", "operator": null, "confidence": "unassigned", "sources": ["regulator"] },
+    "7": { "type": "mobile", "operator": "alpha", "confidence": "assigned", "sources": ["regulator", "field"] },
+    "71": { "type": "mobile", "operator": "beta", "confidence": "assigned", "sources": ["regulator"] },
+    "72": { "type": "mobile", "operator": "gamma", "confidence": "observed", "sources": ["field"], "note": { "fr": "Vue en service, absente du plan", "en": "Seen in service, missing from the plan" } }
+  }
+}

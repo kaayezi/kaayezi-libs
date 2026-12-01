@@ -1,0 +1,299 @@
+{
+  "format": 1,
+  "description": "Pays fictif à 8 chiffres, sans préfixe national, avec un ancien format à 7 chiffres et des opérateurs fermé et absorbé.",
+  "exports": [
+    "XA"
+  ],
+  "cases": [
+    {
+      "id": "xa-international",
+      "input": "+990 70 00 00 00",
+      "country": null,
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "flag": "🇽🇦",
+        "e164": "+99070000000",
+        "national": "70000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "7",
+          "confidence": "assigned",
+          "sources": [
+            "regulator",
+            "field"
+          ]
+        },
+        "mobile_money": {
+          "rail": "ALPHA_MONEY_XA",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "alpha",
+          "name": "Alpha Mobile",
+          "state": "active",
+          "basis": "prefix"
+        },
+        "display": "+990 70 00 00 00",
+        "country": "XA",
+        "referential_version": "XA 2026.11.1"
+      }
+    },
+    {
+      "id": "xa-national",
+      "input": "70000000",
+      "country": "XA",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+99070000000",
+        "national": "70000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "7",
+          "confidence": "assigned",
+          "sources": [
+            "regulator",
+            "field"
+          ]
+        },
+        "mobile_money": {
+          "rail": "ALPHA_MONEY_XA",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "alpha",
+          "name": "Alpha Mobile",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xa-prefixe-international",
+      "input": "0099070000000",
+      "country": "XA",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+99070000000",
+        "national": "70000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "7",
+          "confidence": "assigned",
+          "sources": [
+            "regulator",
+            "field"
+          ]
+        },
+        "mobile_money": {
+          "rail": "ALPHA_MONEY_XA",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "alpha",
+          "name": "Alpha Mobile",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xa-operateur-ferme",
+      "input": "71000000",
+      "country": "XA",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+99071000000",
+        "national": "71000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "71",
+          "confidence": "assigned",
+          "sources": [
+            "regulator"
+          ]
+        },
+        "mobile_money": null,
+        "ported": null,
+        "suggestion": null,
+        "warnings": [
+          "OPERATOR_CLOSED"
+        ],
+        "operator": {
+          "code": "beta",
+          "name": "Beta Telecom",
+          "state": "closed",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xa-operateur-absorbe",
+      "input": "72000000",
+      "country": "XA",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+99072000000",
+        "national": "72000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "72",
+          "confidence": "observed",
+          "sources": [
+            "field"
+          ]
+        },
+        "mobile_money": {
+          "rail": "GAMMA_CASH_XA",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [
+          "RANGE_NOT_IN_REGULATOR_PLAN",
+          "OPERATOR_ABSORBED"
+        ],
+        "operator": {
+          "code": "gamma",
+          "name": "Gamma",
+          "state": "absorbed",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xa-fixe-plan-seul",
+      "input": "31000000",
+      "country": "XA",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+99031000000",
+        "national": "31000000",
+        "type": "fixed_line",
+        "range": {
+          "prefix": "3",
+          "confidence": "regulator_only",
+          "sources": [
+            "regulator"
+          ]
+        },
+        "mobile_money": null,
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "alpha",
+          "name": "Alpha Mobile",
+          "state": "active",
+          "basis": "prefix"
+        },
+        "display": "+990 31 00 00 00"
+      }
+    },
+    {
+      "id": "xa-non-attribuee",
+      "input": "30000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "RANGE_UNASSIGNED",
+        "e164": null,
+        "display": null,
+        "type": "fixed_line",
+        "range": {
+          "prefix": "30",
+          "confidence": "unassigned",
+          "sources": [
+            "regulator"
+          ]
+        },
+        "operator": null
+      }
+    },
+    {
+      "id": "xa-ancien-format-regle",
+      "input": "4000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "LEGACY_FORMAT",
+        "e164": null,
+        "display": null,
+        "suggestion": "+99034000000"
+      }
+    },
+    {
+      "id": "xa-ancien-format-defaut",
+      "input": "5000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "LEGACY_FORMAT",
+        "e164": null,
+        "display": null,
+        "suggestion": "+99075000000"
+      }
+    },
+    {
+      "id": "xa-code-court",
+      "input": "112",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "SHORT_CODE",
+        "e164": null,
+        "display": null,
+        "type": "short_code"
+      }
+    },
+    {
+      "id": "xa-zero-en-tete",
+      "input": "070000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "UNEXPECTED_LEADING_ZERO",
+        "e164": null,
+        "display": null,
+        "suggestion": "+99070000000"
+      }
+    },
+    {
+      "id": "xa-plage-inconnue",
+      "input": "90000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "RANGE_UNKNOWN",
+        "e164": null,
+        "display": null,
+        "national": "90000000"
+      }
+    },
+    {
+      "id": "xa-trop-long",
+      "input": "700000000",
+      "country": "XA",
+      "expect": {
+        "valid": false,
+        "reason": "NUMBER_TOO_LONG",
+        "e164": null,
+        "display": null
+      }
+    }
+  ]
+}
