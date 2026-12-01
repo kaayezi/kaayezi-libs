@@ -8,8 +8,8 @@ declare(strict_types=1);
  * conformite/cas/*.json, vérifie l'ordre des clés, la neutralité du code et
  * les données embarquées.
  *
- * KAAYEZI_CONFORMITE désigne un autre dossier de conformité (celui de
- * kaayezi-api, par exemple) ; un jeu dont un export manque est sauté, et dit.
+ * KAAYEZI_CONFORMITE désigne un autre dossier de conformité (un jeu plus
+ * complet tenu par les mainteneurs, par exemple) ; un jeu dont un export manque est sauté, et dit.
  */
 
 spl_autoload_register(static function (string $class): void {
