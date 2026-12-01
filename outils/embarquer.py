@@ -69,9 +69,11 @@ def attendus(manifeste: dict, fichiers: dict[str, bytes]) -> dict[Path, bytes]:
         f"export const documents = [{documents}];\n"
     ).encode("utf-8")
     sortie[MODULE_JS.parent / "LICENSE"] = licence
-    # La licence MIT du code voyage aussi avec chaque paquet : les registres la lisent à sa racine.
+    # La licence MIT du code voyage aussi avec chaque paquet : les registres la
+    # lisent à sa racine. Le paquet PHP est la racine du dépôt (composer.json) :
+    # il porte déjà LICENSE.
     code = (RACINE / "LICENSE").read_bytes()
-    for paquet in ("js", "php", "python"):
+    for paquet in ("js", "python"):
         sortie[RACINE / paquet / "LICENSE"] = code
     return sortie
 

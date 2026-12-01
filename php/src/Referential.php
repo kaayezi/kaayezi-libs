@@ -7,9 +7,9 @@ namespace Kaayezi\Phone;
 /**
  * Le moteur de Kaayezi, hors ligne : une saisie et des versions publiées du
  * référentiel entrent, la réponse de `POST /v1/numbers/lookup` sort, avec
- * les mêmes clés dans le même ordre. Recopie fidèle du moteur PHP de
- * kaayezi-api ; les jeux de conformite/ disent ce qu'elle doit répondre, et
- * un écart entre implémentations est un bogue.
+ * les mêmes clés dans le même ordre. Son comportement est celui que fixent
+ * les jeux de conformité du dépôt (conformite/) : tout écart avec eux est
+ * un bogue.
  *
  * Aucun pays dans ce code : tout vient des exports chargés. Aucune
  * entrée-sortie pendant une recherche, aucun journal : le numéro ne fait

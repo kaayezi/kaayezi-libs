@@ -1,0 +1,24 @@
+# Fins de ligne LF partout : les empreintes SHA-256 des données en dépendent.
+* text=auto eol=lf
+
+# Packagist sert ce dépôt tel que `git archive` le livre. Le paquet PHP ne
+# porte que php/src, php/donnees, son README, llms.txt et les licences :
+# tout le reste est exclu de l'archive.
+/.editorconfig         export-ignore
+/.gitattributes        export-ignore
+/.github               export-ignore
+/.gitignore            export-ignore
+/AGENTS.md             export-ignore
+/CHANGELOG.md          export-ignore
+/CLAUDE.md             export-ignore
+/CODE_OF_CONDUCT.md    export-ignore
+/CONTRIBUTING.md       export-ignore
+/SECURITY.md           export-ignore
+/conformite            export-ignore
+/docs                  export-ignore
+/donnees               export-ignore
+/js                    export-ignore
+/llms.txt              export-ignore
+/outils                export-ignore
+/php/tests             export-ignore
+/python                export-ignore

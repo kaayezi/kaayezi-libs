@@ -6,9 +6,8 @@ namespace Kaayezi\Phone;
 
 /**
  * Une version publiée du référentiel d'un pays, lue depuis son export
- * (format 1). Recopie de Export dans le moteur de kaayezi-api : la lecture
- * refuse tout ce qui s'écarte du format (InvalidExport), plutôt que de
- * répondre avec une table à moitié lue.
+ * (format 1). La lecture refuse tout ce qui s'écarte du format
+ * (InvalidExport), plutôt que de répondre avec une table à moitié lue.
  *
  * @internal Les champs publics servent à Referential, pas aux appelants.
  */
