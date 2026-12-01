@@ -1,0 +1,19 @@
+{
+    "name": "kaayezi/phone",
+    "description": "Validate, normalize and classify phone numbers offline (operator, Mobile Money rail), from the Kaayezi open referential. Valider, normaliser et classer des numéros hors ligne.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["phone", "phone-number", "e164", "mobile-money", "validation", "kaayezi"],
+    "homepage": "https://github.com/kaayezi/kaayezi-libs",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kaayezi\\Phone\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}
