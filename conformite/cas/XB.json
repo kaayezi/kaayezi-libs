@@ -1,0 +1,357 @@
+{
+  "format": 1,
+  "description": "Pays fictif à 9 et 10 chiffres, avec préfixe national 0, deux préfixes internationaux et des longueurs par plage.",
+  "exports": [
+    "XB"
+  ],
+  "cases": [
+    {
+      "id": "xb-national-avec-prefixe",
+      "input": "05000000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        },
+        "display": "+997 500 000 0000"
+      }
+    },
+    {
+      "id": "xb-national-sans-prefixe",
+      "input": "5000000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xb-international",
+      "input": "+997 500 000 0000",
+      "country": null,
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        },
+        "country": "XB"
+      }
+    },
+    {
+      "id": "xb-prefixe-national-en-international",
+      "input": "+997 0 500 000 0000",
+      "country": null,
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [
+          "TRUNK_PREFIX_IN_INTERNATIONAL"
+        ],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xb-prefixe-international-long",
+      "input": "010 997 5000000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xb-prefixe-international-court",
+      "input": "00 997 5000000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975000000000",
+        "national": "5000000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "5",
+          "confidence": "assigned",
+          "sources": [
+            "network",
+            "regulator"
+          ]
+        },
+        "mobile_money": {
+          "rail": "DELTA_PAY_XB",
+          "basis": "prefix"
+        },
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xb-fixe-neuf-chiffres",
+      "input": "0400000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+997400000000",
+        "national": "400000000",
+        "type": "fixed_line",
+        "range": {
+          "prefix": "4",
+          "confidence": "assigned",
+          "sources": [
+            "regulator",
+            "operator"
+          ]
+        },
+        "mobile_money": null,
+        "ported": null,
+        "suggestion": null,
+        "warnings": [],
+        "operator": {
+          "code": "delta",
+          "name": "Delta",
+          "state": "active",
+          "basis": "prefix"
+        },
+        "display": "+997 400 000 000"
+      }
+    },
+    {
+      "id": "xb-longueur-hors-plage",
+      "input": "4000000000",
+      "country": "XB",
+      "expect": {
+        "valid": false,
+        "reason": "INVALID_LENGTH",
+        "e164": null,
+        "display": null,
+        "national": "4000000000",
+        "type": "fixed_line",
+        "range": {
+          "prefix": "4",
+          "confidence": "assigned",
+          "sources": [
+            "regulator",
+            "operator"
+          ]
+        }
+      }
+    },
+    {
+      "id": "xb-conteste-en-difficulte",
+      "input": "5200000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+9975200000000",
+        "national": "5200000000",
+        "type": "mobile",
+        "range": {
+          "prefix": "52",
+          "confidence": "contested",
+          "sources": [
+            "public_database",
+            "user_report"
+          ]
+        },
+        "mobile_money": null,
+        "ported": null,
+        "suggestion": null,
+        "warnings": [
+          "SOURCES_DISAGREE",
+          "OPERATOR_TROUBLED"
+        ],
+        "operator": {
+          "code": "epsilon",
+          "name": "Epsilon",
+          "state": "troubled",
+          "basis": "prefix"
+        }
+      }
+    },
+    {
+      "id": "xb-special-sans-operateur",
+      "input": "900000000",
+      "country": "XB",
+      "expect": {
+        "valid": true,
+        "reason": null,
+        "e164": "+997900000000",
+        "national": "900000000",
+        "type": "special",
+        "range": {
+          "prefix": "9",
+          "confidence": "observed",
+          "sources": [
+            "field"
+          ]
+        },
+        "mobile_money": null,
+        "ported": null,
+        "suggestion": null,
+        "warnings": [
+          "RANGE_NOT_IN_REGULATOR_PLAN"
+        ],
+        "display": "+997 900 000 000",
+        "operator": null
+      }
+    },
+    {
+      "id": "xb-trop-court",
+      "input": "50000000",
+      "country": "XB",
+      "expect": {
+        "valid": false,
+        "reason": "NUMBER_TOO_SHORT",
+        "e164": null,
+        "display": null
+      }
+    },
+    {
+      "id": "xb-code-court-quatre",
+      "input": "1234",
+      "country": "XB",
+      "expect": {
+        "valid": false,
+        "reason": "SHORT_CODE",
+        "e164": null,
+        "display": null,
+        "type": "short_code"
+      }
+    },
+    {
+      "id": "xb-trop-long",
+      "input": "50000000000",
+      "country": "XB",
+      "expect": {
+        "valid": false,
+        "reason": "NUMBER_TOO_LONG",
+        "e164": null,
+        "display": null
+      }
+    }
+  ]
+}

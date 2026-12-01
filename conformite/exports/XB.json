@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "country": "XB",
+  "version": "XB 2026.11.1",
+  "origin": "fixture",
+  "published_at": "2026-11-25T00:00:00Z",
+  "license": "CC-BY-4.0",
+  "rules": {
+    "calling_code": "997",
+    "national_lengths": [9, 10],
+    "trunk_prefix": "0",
+    "international_prefixes": ["010", "00"],
+    "display_groups": { "9": [3, 3, 3], "10": [3, 3, 4] },
+    "legacy": [],
+    "short_codes": ["11X", "1XXX"]
+  },
+  "operators": {
+    "delta": { "name": "Delta", "state": "active", "absorbed_by": null, "momo_rail": "DELTA_PAY_XB" },
+    "epsilon": { "name": "Epsilon", "state": "troubled", "absorbed_by": null, "momo_rail": null }
+  },
+  "ranges": {
+    "4": { "type": "fixed_line", "operator": "delta", "confidence": "assigned", "sources": ["regulator", "operator"], "lengths": [9] },
+    "5": { "type": "mobile", "operator": "delta", "confidence": "assigned", "sources": ["network", "regulator"], "lengths": [10] },
+    "52": { "type": "mobile", "operator": "epsilon", "confidence": "contested", "sources": ["public_database", "user_report"], "lengths": [10] },
+    "9": { "type": "special", "operator": null, "confidence": "observed", "sources": ["field"] }
+  }
+}

@@ -1,0 +1,11 @@
+# Produits de construction : jamais commités, refaits à la publication.
+/js/dist/
+/js/node_modules/
+/php/vendor/
+/python/build/
+/python/dist/
+*.egg-info/
+__pycache__/
+*.pyc
+# Une version téléchargée mais pas encore vérifiée.
+/donnees/*.tmp
