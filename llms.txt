@@ -1,0 +1,22 @@
+# Kaayezi phone libraries
+
+> Offline phone number validation, normalization and classification (type,
+> operator, Mobile Money rail, range confidence) from the Kaayezi open
+> referential, in three standalone packages with the same answer:
+> `@kaayezi/phone` (npm), `kaayezi/phone` (Packagist), `kaayezi-phone`
+> (PyPI). No network call, no API key, no account.
+
+Pick the file for your language: it is the complete reference (install,
+use, every answer key, every code, rules for agents) and it ships inside
+the installed package.
+
+## Packages
+
+- [JavaScript, TypeScript](js/llms.txt): `npm install @kaayezi/phone`, Node 18+, browsers; installed at `node_modules/@kaayezi/phone/llms.txt`
+- [PHP](php/llms.txt): `composer require kaayezi/phone`, PHP 8.1+; installed at `vendor/kaayezi/phone/php/llms.txt`
+- [Python](python/src/kaayezi_phone/llms.txt): `pip install kaayezi-phone`, Python 3.9+; installed in the `kaayezi_phone` module folder
+
+## Optional
+
+- [Conformance sets](conformite/): the input and expected answer pairs every package must reproduce
+- [Contributing to this repository](AGENTS.md): build, test and the rules of the code

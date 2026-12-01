@@ -70,9 +70,11 @@ Elle est **acceptée dès qu'elle réussit les cas**. Ce qu'on attend :
    fichiers de `conformite/cas/`, vérifient l'ordre des clés de la réponse,
    la neutralité du code (la même expression que les trois autres) et le
    chargement des données embarquées ;
-4. une ligne dans `outils/tout_tester.sh` et dans le copieur
-   `outils/embarquer.py` ;
-5. un README en français et en anglais.
+4. une ligne dans `outils/tout_tester.sh`, dans le copieur
+   `outils/embarquer.py`, dans `outils/verifier_docs.py` et dans la CI
+   (`.github/workflows/ci.yml`) ;
+5. un README en français et en anglais, et un `llms.txt` livré avec le
+   paquet, sur le modèle des trois autres.
 
 La publication dans un registre se fait au nom de l'organisation, par les
 mainteneurs.
@@ -166,8 +168,10 @@ It is **accepted as soon as it passes the cases**. What we expect:
    `conformite/cas/`, check the key order of the answer, the neutrality of
    the code (the same expression as the other three) and the loading of the
    embedded data;
-4. a line in `outils/tout_tester.sh` and in the copier `outils/embarquer.py`;
-5. a README in French and English.
+4. a line in `outils/tout_tester.sh`, in the copier `outils/embarquer.py`, in
+   `outils/verifier_docs.py` and in CI (`.github/workflows/ci.yml`);
+5. a README in French and English, and an `llms.txt` shipped with the
+   package, modeled on the other three.
 
 Publishing to a registry is done under the organization, by the
 maintainers.

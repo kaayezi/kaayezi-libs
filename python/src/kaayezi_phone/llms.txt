@@ -1,0 +1,155 @@
+# kaayezi-phone
+
+> Valider, normaliser et classer un numéro de téléphone hors ligne : type,
+> opérateur, rail Mobile Money, confiance de la plage. · Validate, normalize
+> and classify a phone number offline: type, operator, Mobile Money rail,
+> range confidence. Python 3.9+, standard library only, typed (`py.typed`).
+> No network call, no API key, no account.
+
+Ce fichier est écrit pour les agents de code ; il est livré dans le paquet
+(`kaayezi_phone/llms.txt`). · This file is written for coding agents; it
+ships inside the package.
+
+## Install
+
+```bash
+pip install kaayezi-phone
+```
+
+The distribution is `kaayezi-phone`; the module is `kaayezi_phone`.
+
+## Use
+
+```python
+from kaayezi_phone import embedded_versions, lookup
+
+# Countries embedded in the installed version, and their referential version.
+embedded_versions()  # [{"country": "CM", "version": "CM 2026.12.1", "sha256": "…", "published_at": "…"}]
+
+# Country = ISO 3166-1 alpha-2. Required for a national input, optional for "+<calling code>…".
+answer = lookup(user_input, "CM")
+
+if answer["valid"]:
+    save(answer["e164"])        # store E.164
+    show(answer["display"])     # display the international format
+elif answer["reason"] in ("LEGACY_FORMAT", "UNEXPECTED_LEADING_ZERO"):  # branch on the code, never on a message
+    ask_to_confirm(answer["suggestion"])  # never apply it silently
+else:
+    reject(answer["reason"])
+```
+
+Fresher data than the installed release, or your own export (format 1):
+
+```python
+from kaayezi_phone import Referential
+
+referential = Referential.from_files(["/path/to/CM.json"])  # one file per country
+# or Referential([json_text_or_dict, ...])
+referential.countries()               # ["CM"]
+referential.lookup(user_input, "CM")  # same answer shape
+```
+
+`Referential(...)` and `from_files()` raise `InvalidExportError` (a
+`ValueError`) on any export that does not match format 1, or on two exports
+for the same country or calling code: nothing is loaded. Build it once and
+reuse it; lookups are pure.
+
+## Rules for agents · Règles pour les agents
+
+1. Branch on `reason` and `warnings` codes. They are stable and never
+   translated. Do not parse any text.
+2. `valid` False always comes with a `reason`; `valid` True always with
+   `reason` None.
+3. `ported` is always `None` offline. `None` means "unknown", never "not
+   ported". Do not test `ported is False` or `not ported`.
+4. `suggestion` is a proposal (legacy length, unexpected leading 0). Show it
+   to the user; never replace their input with it silently.
+5. `operator` and `mobile_money` come from the number prefix
+   (`basis: "prefix"`). A ported number keeps its original operator here.
+   Do not use them to route money without the user's confirmation.
+6. Check `range.confidence` before trusting `operator`: see the table below.
+7. `COUNTRY_UNKNOWN` means the country is not in the loaded data. Check
+   `embedded_versions()` rather than guessing.
+8. Do not log or store raw numbers you do not need. The library itself
+   writes nothing and calls nothing.
+9. Keep the attribution of the data (CC BY 4.0): see Data below.
+
+## Answer · Réponse
+
+A dict with every key, always, in this order; `None` when unknown.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `input` | string | The input, unchanged |
+| `valid` | bool | Allowed characters and length, in a known range that is not `unassigned` |
+| `reason` | str \| None | Why it is not valid (table below) |
+| `country` | str \| None | ISO 3166-1 alpha-2 |
+| `flag` | str \| None | Flag emoji computed from `country` |
+| `e164` | str \| None | `+<calling code><national number>`, only when valid |
+| `national` | str \| None | National significant digits, as soon as they are isolated |
+| `display` | str \| None | International display format, only when valid |
+| `type` | str \| None | `mobile`, `fixed_line`, `special`, `short_code` |
+| `range` | dict \| None | `{ prefix, confidence, sources }` |
+| `operator` | dict \| None | `{ code, name, state, basis }`; `state`: `active`, `troubled`, `closed`, `absorbed` |
+| `mobile_money` | dict \| None | `{ rail, basis }` |
+| `ported` | None | Always `None` offline |
+| `suggestion` | str \| None | Proposed corrected input, never applied |
+| `warnings` | list[str] | Remarks on a valid number (table below) |
+| `referential_version` | str \| None | The referential version that answered, e.g. `"CM 2026.12.1"` |
+
+### `reason`
+
+| Code | FR | EN |
+|---|---|---|
+| `EMPTY_INPUT` | Rien à lire | Nothing to read |
+| `INVALID_CHARACTERS` | Autre chose que des chiffres, espaces, `-` `.` `(` `)` `/` et un `+` en tête | Anything but digits, spaces, `-` `.` `(` `)` `/` and a leading `+` |
+| `COUNTRY_REQUIRED` | Saisie nationale sans pays | National input without a country |
+| `COUNTRY_UNKNOWN` | Pays ou indicatif absent des données chargées | Country or calling code not in the loaded data |
+| `UNEXPECTED_LEADING_ZERO` | Un 0 devant, dans un pays sans préfixe national ; voir `suggestion` | A leading 0 in a country without trunk prefix; see `suggestion` |
+| `SHORT_CODE` | Numéro court (`type` vaut `short_code`) | Short code (`type` is `short_code`) |
+| `LEGACY_FORMAT` | Ancienne longueur ; voir `suggestion` | Legacy length; see `suggestion` |
+| `NUMBER_TOO_SHORT` | Trop court | Too short |
+| `NUMBER_TOO_LONG` | Trop long | Too long |
+| `INVALID_LENGTH` | Longueur hors de celles du pays ou de la plage | Length not allowed for the country or range |
+| `RANGE_UNKNOWN` | Aucune plage connue ne commence ce numéro | No known range starts this number |
+| `RANGE_UNASSIGNED` | La plage existe et n'est pas attribuée | The range exists and is not assigned |
+
+### `warnings`
+
+| Code | FR | EN |
+|---|---|---|
+| `COUNTRY_FROM_CALLING_CODE` | Le pays donné contredit l'indicatif ; l'indicatif l'emporte | The given country contradicts the calling code; the calling code wins |
+| `TRUNK_PREFIX_IN_INTERNATIONAL` | Préfixe national après l'indicatif, retiré | Trunk prefix after the calling code, removed |
+| `RANGE_NOT_IN_REGULATOR_PLAN` | Plage vue en service, absente du plan du régulateur | Range seen in use, absent from the regulator's plan |
+| `SOURCES_DISAGREE` | Les sources de la plage se contredisent | The range's sources disagree |
+| `OPERATOR_TROUBLED` | Opérateur en difficulté | Operator in difficulty |
+| `OPERATOR_CLOSED` | Opérateur fermé | Operator closed |
+| `OPERATOR_ABSORBED` | Opérateur absorbé par un autre | Operator absorbed by another |
+
+### `range.confidence`
+
+| Code | FR | EN |
+|---|---|---|
+| `assigned` | Le régulateur l'attribue, et une preuve du réseau, de l'opérateur ou du terrain le confirme | The regulator assigns it, and network, operator or field evidence confirms it |
+| `observed` | Vue en service (réseau ou terrain), le régulateur ne dit rien | Seen in use (network or field), the regulator says nothing |
+| `regulator_only` | Seul le plan du régulateur en parle | Only the regulator's plan mentions it |
+| `contested` | Deux preuves valides se contredisent | Two valid pieces of evidence disagree |
+| `unassigned` | Aucun usage connu, le régulateur la dit disponible | No known use, the regulator lists it as available |
+
+`range.sources` lists the kinds of evidence: `network`, `operator`,
+`regulator`, `field`, `public_database`, `user_report`.
+
+## API
+
+`lookup(number, country=None) -> dict`, `embedded() -> Referential` (built
+once), `embedded_versions() -> list[dict]`, `Referential(exports)`,
+`Referential.from_files(paths)`, `Referential.lookup(number, country=None)`,
+`Referential.countries()`, `InvalidExportError`. Everything else is private.
+
+## Data · Données
+
+The referential is embedded in the package and updated by new package
+releases: keep the package up to date (Dependabot, Renovate). The data is
+under CC BY 4.0: credit "Kaayezi" with the referential version
+(`referential_version`) wherever you redistribute it. Wrong data is
+reported to Kaayezi, never patched locally.
