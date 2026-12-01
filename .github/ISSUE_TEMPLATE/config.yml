@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Une donnée est fausse (opérateur, plage) · Wrong data (operator, range)"
+    url: https://github.com/kaayezi/kaayezi-libs/blob/main/CONTRIBUTING.md#5-les-donn%C3%A9es--jamais-par-demande-de-fusion
+    about: "Les données se corrigent par POST /v1/reports ou par un correspondant, jamais par une issue ni une demande de fusion. · Data is fixed through POST /v1/reports or a correspondent, never through an issue or a pull request."
+  - name: "Une faille de sécurité · A security vulnerability"
+    url: https://github.com/kaayezi/kaayezi-libs/security/advisories/new
+    about: "En privé, jamais dans une issue publique. · Privately, never in a public issue."

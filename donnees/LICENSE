@@ -1,0 +1,35 @@
+Données du référentiel Kaayezi · Kaayezi referential data
+Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+Texte de la licence · License text : https://creativecommons.org/licenses/by/4.0/legalcode
+
+Concédant · Licensor : DaDa SARL, éditrice de Kaayezi.
+
+Ces fichiers (les exports du référentiel, un par pays, et manifest.json) sont
+sous CC BY 4.0, et non sous la licence MIT du code. Vous pouvez les copier,
+les redistribuer et les adapter, y compris à des fins commerciales, à
+condition de créditer la source, d'indiquer la licence et de signaler toute
+modification. L'attribution attendue :
+
+    Données : référentiel Kaayezi, version <libellé> (par exemple « CM 2026.12.1 »),
+    sous licence CC BY 4.0. Modifiées : <oui, et comment | non>.
+
+The files in this folder (the referential exports, one per country, and
+manifest.json) are under CC BY 4.0, not under the MIT License of the code.
+You may copy, redistribute and adapt them, including commercially, provided
+you give credit, name the license and indicate any change. Expected
+attribution:
+
+    Data: Kaayezi referential, version <label> (for example "CM 2026.12.1"),
+    licensed under CC BY 4.0. Modified: <yes, and how | no>.
+
+Le libellé de chaque version est dans manifest.json et dans le champ
+`version` de chaque export ; chaque réponse de la bibliothèque le porte dans
+`referential_version`. Aucune garantie : un numéro classé par préfixe peut
+avoir été porté chez un autre opérateur (`ported` vaut alors null, jamais
+false), et la confiance de chaque plage est dite dans `range.confidence`.
+
+The label of each version is in manifest.json and in the `version` field of
+each export; every library answer carries it in `referential_version`. No
+warranty: a number classified by prefix may have been ported to another
+operator (`ported` is then null, never false), and the confidence of each
+range is given in `range.confidence`.
