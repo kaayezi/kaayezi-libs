@@ -1,0 +1,38 @@
+name: "Nouvelle langue de programmation · New programming language"
+description: "Proposer une bibliothèque dans un autre langage. · Propose a library in another language."
+labels: ["nouvelle-langue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Une langue est acceptée dès qu'elle réussit tous les cas de `conformite/` (CONTRIBUTING, section 4).
+        A language is accepted as soon as it passes every case of `conformite/` (CONTRIBUTING, section 4).
+  - type: input
+    id: langage
+    attributes:
+      label: "Langage et version minimale · Language and minimum version"
+      placeholder: "Go 1.21"
+    validations:
+      required: true
+  - type: input
+    id: registre
+    attributes:
+      label: "Registre visé · Target registry"
+      placeholder: "pkg.go.dev"
+  - type: textarea
+    id: outils
+    attributes:
+      label: "Outils de test (de la distribution standard ?) · Test tools (from the standard distribution?)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: engagements
+    attributes:
+      label: "Engagements · Commitments"
+      options:
+        - label: "Aucune dépendance à l'exécution · No runtime dependency"
+          required: true
+        - label: "Aucun pays dans le code · No country in the code"
+          required: true
+        - label: "Aucun vrai numéro, nulle part · No real number, anywhere"
+          required: true

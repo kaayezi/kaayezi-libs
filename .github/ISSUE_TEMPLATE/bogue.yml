@@ -1,0 +1,45 @@
+name: "Bogue d'une bibliothèque · Library bug"
+description: "Une bibliothèque répond autrement que l'API ou que la conformité. · A library answers differently from the API or the conformance."
+labels: ["bogue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Aucun vrai numéro.** Donnez un numéro fabriqué de même forme (le préfixe suivi de zéros), ou un numéro des pays fictifs `+990` et `+997`.
+        **No real number.** Give a fabricated number of the same shape (the prefix followed by zeros), or a number from the fictitious countries `+990` and `+997`.
+
+        Si c'est la donnée qui est fausse (un préfixe chez le mauvais opérateur), ce n'est pas un bogue : `POST /v1/reports`.
+        If the data is wrong (a prefix under the wrong operator), it is not a bug: `POST /v1/reports`.
+  - type: dropdown
+    id: paquet
+    attributes:
+      label: "Paquet · Package"
+      options: ["@kaayezi/phone (npm)", "kaayezi/phone (Packagist)", "kaayezi-phone (PyPI)"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version du paquet et referential_version · Package version and referential_version"
+      placeholder: "0.1.0 · XA 2026.11.1"
+    validations:
+      required: true
+  - type: input
+    id: saisie
+    attributes:
+      label: "Saisie (fabriquée) et pays · Input (fabricated) and country"
+      placeholder: "+990 70 00 00 00 · null"
+    validations:
+      required: true
+  - type: textarea
+    id: ecart
+    attributes:
+      label: "Réponse obtenue et réponse attendue · Answer received and answer expected"
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: environnement
+    attributes:
+      label: "Environnement · Environment"
+      placeholder: "Node 22.18 · PHP 8.3 · Python 3.11"
