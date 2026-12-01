@@ -1,40 +1,138 @@
 # kaayezi/phone
 
-Valider, normaliser et classer un numéro de téléphone hors ligne, avec le
-référentiel ouvert de Kaayezi. · Validate, normalize and classify a phone
-number offline, with the Kaayezi open referential.
+[Français](#français) · [English](#english)
 
-PHP 8.1 ou plus, aucune dépendance, aucune extension au-delà du cœur (`json`,
-`pcre`). · PHP 8.1+, no dependency, no extension beyond the core (`json`,
-`pcre`).
+## Français
+
+Valider, normaliser et classer un numéro de téléphone **hors ligne** :
+type, opérateur, rail Mobile Money et confiance de la plage, avec le
+référentiel ouvert de Kaayezi. Aucun appel réseau, aucune clé d'API, aucun
+compte.
+
+PHP 8.1 ou plus, aucune dépendance, aucune extension au-delà du cœur
+(`json`, `pcre`).
+
+```bash
+composer require kaayezi/phone
+```
 
 ```php
 use Kaayezi\Phone\Referential;
 
-// Les versions embarquées dans le paquet · The versions embedded in the package
-Referential::embeddedVersions(); // [['country' => …, 'version' => …, 'sha256' => …, 'published_at' => …], …]
-Referential::lookupEmbedded('<numéro · number>', '<ISO>');
+Referential::embeddedVersions(); // les pays embarqués et leur version du référentiel
 
-// Ou vos propres exports (format 1) · Or your own exports (format 1)
-$referential = Referential::fromFiles(['/path/to/XA.json']);
-$answer = $referential->lookup('+990 70 00 00 00');
-$answer['valid'];               // true
-$answer['e164'];                // '+99070000000'
-$answer['mobile_money'];        // ['rail' => 'ALPHA_MONEY_XA', 'basis' => 'prefix']
-$answer['ported'];              // null, toujours hors ligne · always offline
-$answer['referential_version']; // 'XA 2026.11.1'
+$answer = Referential::lookupEmbedded($saisie, 'CM'); // pays ISO 3166-1 alpha-2, facultatif si la saisie commence par +
+if ($answer['valid']) {
+    enregistrer($answer['e164']);
+} elseif ($answer['suggestion'] !== null) {
+    proposer($answer['suggestion']); // jamais appliquée d'office
+} else {
+    refuser($answer['reason']); // un code stable, jamais traduit
+}
 ```
 
-La réponse est un tableau aux clés de `POST /v1/numbers/lookup`, dans le
-même ordre. Branchez-vous sur `reason` et `warnings` (codes stables, jamais
-traduits). · The answer is an array with the keys of
-`POST /v1/numbers/lookup`, in the same order. Branch on `reason` and
-`warnings` (stable codes, never translated).
+### La réponse
 
-Un export invalide lève `Kaayezi\Phone\InvalidExport` : rien n'est chargé. ·
-An invalid export throws `Kaayezi\Phone\InvalidExport`: nothing is loaded.
+Un tableau aux mêmes clés que l'API Kaayezi (`POST /v1/numbers/lookup`), toujours
+toutes, dans le même ordre : `input`, `valid`, `reason`, `country`, `flag`,
+`e164`, `national`, `display`, `type`, `range`, `operator`, `mobile_money`,
+`ported`, `suggestion`, `warnings`, `referential_version`. `null` quand on
+ne sait pas.
 
-Tests : `php tests/run.php` (sans PHPUnit · no PHPUnit).
+- Branchez-vous sur `reason` et `warnings`, des codes stables.
+- `ported` vaut toujours `null` hors ligne : « on ne sait pas », jamais
+  « non porté ».
+- `operator` et `mobile_money` se déduisent du préfixe (`basis` vaut `prefix`) ;
+  `range.confidence` dit ce que vaut cette déduction.
 
-Code : MIT. Données embarquées (`donnees/`) : CC BY 4.0. · Code: MIT.
-Embedded data (`donnees/`): CC BY 4.0.
+Tous les codes, leur sens et les règles d'usage sont dans
+[`llms.txt`](https://github.com/kaayezi/kaayezi-libs/blob/main/php/llms.txt), livré avec le paquet.
+
+### Les données
+
+Le référentiel est **dans le paquet** : rien à télécharger, rien à
+configurer. Chaque publication du référentiel donne une nouvelle version du
+paquet ; tenez-le à jour (Dependabot, Renovate). Pour des données plus
+fraîches que votre version, chargez un export publié (format 1) :
+
+```php
+$referential = Referential::fromFiles(['/chemin/vers/CM.json']); // un fichier par pays
+$referential->lookup($saisie, 'CM');
+```
+
+Un export invalide lève `Kaayezi\Phone\InvalidExport`, et rien n'est
+chargé. Construisez le référentiel une fois (un service de votre
+conteneur) et réutilisez-le.
+
+### Licences
+
+Code sous licence MIT. Données sous CC BY 4.0
+([`donnees/LICENSE`](https://github.com/kaayezi/kaayezi-libs/blob/main/donnees/LICENSE)) : citez « Kaayezi » et la version du
+référentiel. Une donnée fausse se signale à Kaayezi ; elle ne se corrige
+pas dans le paquet.
+
+## English
+
+Validate, normalize and classify a phone number **offline**: type,
+operator, Mobile Money rail and range confidence, from the Kaayezi open
+referential. No network call, no API key, no account.
+
+PHP 8.1+, no dependency, no extension beyond the core (`json`, `pcre`).
+
+```bash
+composer require kaayezi/phone
+```
+
+```php
+use Kaayezi\Phone\Referential;
+
+Referential::embeddedVersions(); // the embedded countries and their referential version
+
+$answer = Referential::lookupEmbedded($input, 'CM'); // ISO 3166-1 alpha-2, optional when the input starts with +
+if ($answer['valid']) {
+    save($answer['e164']);
+} elseif ($answer['suggestion'] !== null) {
+    propose($answer['suggestion']); // never applied silently
+} else {
+    reject($answer['reason']); // a stable code, never translated
+}
+```
+
+### The answer
+
+An array with the same keys as the Kaayezi API (`POST /v1/numbers/lookup`), always all of
+them, in the same order: `input`, `valid`, `reason`, `country`, `flag`,
+`e164`, `national`, `display`, `type`, `range`, `operator`, `mobile_money`,
+`ported`, `suggestion`, `warnings`, `referential_version`. `null` when
+unknown.
+
+- Branch on `reason` and `warnings`, stable codes.
+- `ported` is always `null` offline: "unknown", never "not ported".
+- `operator` and `mobile_money` come from the prefix (`basis` is `prefix`);
+  `range.confidence` says how far to trust that.
+
+Every code, its meaning and the usage rules are in [`llms.txt`](https://github.com/kaayezi/kaayezi-libs/blob/main/php/llms.txt),
+shipped with the package.
+
+### The data
+
+The referential is **inside the package**: nothing to download, nothing to
+configure. Every referential publication yields a new package version; keep
+it up to date (Dependabot, Renovate). For data fresher than your version,
+load a published export (format 1):
+
+```php
+$referential = Referential::fromFiles(['/path/to/CM.json']); // one file per country
+$referential->lookup($input, 'CM');
+```
+
+An invalid export throws `Kaayezi\Phone\InvalidExport`, and nothing is
+loaded. Build the referential once (a service in your container) and reuse
+it.
+
+### Licenses
+
+Code under the MIT License. Data under CC BY 4.0
+([`donnees/LICENSE`](https://github.com/kaayezi/kaayezi-libs/blob/main/donnees/LICENSE)): credit "Kaayezi" and the referential
+version. Wrong data is reported to Kaayezi; it is not patched in the
+package.

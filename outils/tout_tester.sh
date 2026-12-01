@@ -1,8 +1,9 @@
 #!/bin/sh
 # Tout ce qu'une demande de fusion doit réussir, dans l'ordre : la conformité
 # n'a pas divergé de sa source (si la source est là), les paquets embarquent
-# bien donnees/, puis les trois suites. Rien à installer : PHP 8.1 ou plus,
-# Node 22.18 ou plus (il lit le TypeScript sans le compiler), Python 3.9 ou plus.
+# bien donnees/, la doc des agents cite chaque code, puis les trois suites.
+# Rien à installer : PHP 8.1 ou plus, Node 22.18 ou plus (il lit le
+# TypeScript sans le compiler), Python 3.9 ou plus.
 #
 #   sh outils/tout_tester.sh
 #
@@ -17,6 +18,8 @@ else
   echo "Source de la conformité absente : divergence non vérifiée (normal hors du poste des mainteneurs)."
 fi
 python3 outils/embarquer.py --verifier
+python3 outils/verifier_docs.py
+python3 outils/verifier_paquet_php.py
 
 echo "--- PHP"
 "${KAAYEZI_PHP:-php}" php/tests/run.php
