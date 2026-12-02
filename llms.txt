@@ -16,6 +16,10 @@ the installed package.
 - [PHP](php/llms.txt): `composer require kaayezi/phone`, PHP 8.1+; installed at `vendor/kaayezi/phone/php/llms.txt`
 - [Python](python/src/kaayezi_phone/llms.txt): `pip install kaayezi-phone`, Python 3.9+; installed in the `kaayezi_phone` module folder
 
+## MCP server
+
+- [MCP server](mcp/llms.txt): `npx -y @kaayezi/mcp`, stdio, tools `lookup_number`, `list_countries`, `explain_result`; for AI assistants and agents that should look numbers up instead of answering from memory
+
 ## Optional
 
 - [Conformance sets](conformite/): the input and expected answer pairs every package must reproduce

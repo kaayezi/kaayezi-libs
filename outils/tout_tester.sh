@@ -1,7 +1,8 @@
 #!/bin/sh
 # Tout ce qu'une demande de fusion doit réussir, dans l'ordre : la conformité
 # n'a pas divergé de sa source (si la source est là), les paquets embarquent
-# bien donnees/, la doc des agents cite chaque code, puis les trois suites.
+# bien donnees/, la doc des agents cite chaque code, puis les trois suites
+# et le serveur MCP (protocole, et conformité rejouée à travers lui).
 # Rien à installer : PHP 8.1 ou plus, Node 22.18 ou plus (il lit le
 # TypeScript sans le compiler), Python 3.9 ou plus.
 #
@@ -20,6 +21,7 @@ fi
 python3 outils/embarquer.py --verifier
 python3 outils/verifier_docs.py
 python3 outils/verifier_paquet_php.py
+echo "Version de tous les paquets : $(python3 outils/version.py)"
 
 echo "--- PHP"
 "${KAAYEZI_PHP:-php}" php/tests/run.php
@@ -27,4 +29,6 @@ echo "--- JavaScript"
 (cd js && node --test test/*.test.ts)
 echo "--- Python"
 (cd python && python3 -m unittest discover -s tests)
+echo "--- Serveur MCP"
+(cd mcp && node --import ./test/resoudre.mjs --test test/*.test.mjs)
 echo "Tout est vert."

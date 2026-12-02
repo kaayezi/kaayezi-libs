@@ -19,6 +19,7 @@
 /donnees               export-ignore
 /js                    export-ignore
 /llms.txt              export-ignore
+/mcp                   export-ignore
 /outils                export-ignore
 /php/tests             export-ignore
 /python                export-ignore

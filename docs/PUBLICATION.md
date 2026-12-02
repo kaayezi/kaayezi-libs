@@ -1,23 +1,28 @@
-# Publier les trois paquets
+# Publier les paquets
 
 > Pour les mainteneurs. Le guide pas à pas, champ par champ, relevé le
-> 2026-12-02 dans la documentation de npm, de PyPI, de Packagist et de
-> GitHub. Une interface change : un libellé qui ne correspond plus se
+> 2026-12-02 dans la documentation de npm, de PyPI, de Packagist, de
+> GitHub et de l'annuaire officiel des serveurs MCP. Une interface change : un libellé qui ne correspond plus se
 > signale ici, par une demande de fusion.
 
 **Le principe.** Un seul dépôt GitHub, trois registres, **une étiquette
-`vX.Y.Z` = une version des trois paquets**. Aucun jeton n'est stocké nulle
+`vX.Y.Z` = une version de chaque paquet** : les trois bibliothèques et le
+serveur MCP `@kaayezi/mcp`, qui dépend de `@kaayezi/phone` à la même
+version exacte. Aucun jeton n'est stocké nulle
 part :
 
 | Registre | Paquet | Comment il publie |
 |---|---|---|
 | PyPI | `kaayezi-phone` | Publication de confiance (OIDC) depuis `publication.yml`, après l'approbation d'un mainteneur dans l'environnement GitHub `pypi` |
 | npm | `@kaayezi/phone` | La **première** version à la main (npm l'exige : un paquet doit exister avant qu'on lui déclare un éditeur de confiance). Ensuite : `npm stage publish` depuis la CI (OIDC), approbation dans l'environnement `npm`, puis approbation finale sur npmjs.com avec la double authentification |
+| npm | `@kaayezi/mcp` | Comme `@kaayezi/phone`, juste après lui : la première version à la main (B8), ensuite par étapes depuis la CI. Il n'a rien à construire (JavaScript tel quel) |
+| Annuaire MCP | `io.github.kaayezi/mcp` | Facultatif, après npm : une fiche (`mcp/server.json`) envoyée par `mcp-publisher` (B10). L'annuaire n'héberge que la fiche, jamais le paquet |
 | Packagist | `kaayezi/phone` | Lit l'étiquette git par son crochet GitHub : rien à lancer. `composer.json` est à la racine du dépôt ; `.gitattributes` ne laisse partir que le paquet PHP (`outils/verifier_paquet_php.py` le contrôle) |
 
 Les noms ci-dessous (`kaayezi`, `kaayezi-libs`, `publication.yml`, `npm`,
-`pypi`) sont écrits dans le dépôt (`js/package.json`, `composer.json`,
-`python/pyproject.toml`, les flux). **Si l'un est pris** sur un service,
+`pypi`, `@kaayezi/mcp`, `io.github.kaayezi/mcp`) sont écrits dans le dépôt
+(`js/package.json`, `mcp/package.json` et son `mcpName`, `mcp/server.json`,
+`composer.json`, `python/pyproject.toml`, les flux). **Si l'un est pris** sur un service,
 s'arrêter : tout le dépôt doit changer avec lui.
 
 ---
@@ -286,19 +291,21 @@ mention de la publication de confiance et de ses attestations.
 
 ### B8. npm : la première publication, à la main
 
-Publier **exactement** le paquet que la CI a construit et testé : le
+Publier **exactement** les paquets que la CI a construits et testés : les
 télécharger depuis la note de version GitHub `v0.1.0`
-(`kaayezi-phone-0.1.0.tgz`), puis :
+(`kaayezi-phone-0.1.0.tgz` et `kaayezi-mcp-0.1.0.tgz`), puis, **dans cet
+ordre** (le serveur MCP dépend de la bibliothèque) :
 
 ```bash
 npm login
 npm publish ./kaayezi-phone-0.1.0.tgz --access public
+npm publish ./kaayezi-mcp-0.1.0.tgz --access public
 ```
 
-npm demande le code de double authentification. Cette version-là n'aura
+npm demande le code de double authentification à chaque publication. Cette version-là n'aura
 pas de provenance (publiée depuis un poste, pas depuis la CI) ; les suivantes l'auront.
 
-### B9. Vérifier les trois
+### B9. Vérifier les quatre
 
 Dans un dossier jetable, hors de l'arbre de VS Code :
 
@@ -306,9 +313,57 @@ Dans un dossier jetable, hors de l'arbre de VS Code :
 npm install @kaayezi/phone && node -e 'import("@kaayezi/phone").then(m => console.log(m.embeddedVersions()))'
 composer require kaayezi/phone
 python3 -m venv v && v/bin/pip install kaayezi-phone && v/bin/python -c 'import kaayezi_phone as k; print(k.embedded_versions())'
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"essai","version":"0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_countries"}}' | npx -y @kaayezi/mcp
 ```
 
-Chacun doit dire la même version du référentiel.
+Chacun doit dire la même version du référentiel (pour le serveur MCP :
+`countries` dans la seconde réponse). Puis l'ajouter à un client
+(`mcp/README.md`) et lui poser une question sur un numéro de la plage
+publiée : la réponse doit citer `referential_version`.
+
+### B10. L'annuaire officiel des serveurs MCP (facultatif)
+
+L'annuaire de modelcontextprotocol.io (<https://registry.modelcontextprotocol.io>,
+code sur <https://github.com/modelcontextprotocol/registry>) liste les
+serveurs que les clients et les catalogues découvrent. Relevé le
+2026-12-02 : il se dit encore **en préversion** (« breaking changes or data
+resets may occur ») ; son dernier état daté est le gel de l'API en v0.1,
+le 2025-10-24. Il n'héberge que la fiche `mcp/server.json` : le paquet npm
+doit être publié avant (B8).
+
+Ce que le dépôt porte déjà : le nom `io.github.kaayezi/mcp` dans
+`mcp/server.json` et dans le champ `mcpName` de `mcp/package.json`
+(l'annuaire vérifie que les deux sont égaux, sur le registre public de
+npm), et la version, que `outils/version.py` tient.
+
+1. Installer `mcp-publisher` (un téléchargement : depuis les versions
+   publiées du dépôt `modelcontextprotocol/registry`, ou `brew install
+   mcp-publisher`), hors de l'arbre de VS Code. `mcp-publisher --help`
+   doit lister `init`, `login`, `publish`, `validate`.
+2. Le nom `io.github.kaayezi/...` exige d'être **propriétaire (Owner)** de
+   l'organisation GitHub `kaayezi`. La connexion ordinaire
+   (`mcp-publisher login github`, par code d'appareil) **ne peut pas**
+   publier sous une organisation aujourd'hui (issue #1468 du dépôt de
+   l'annuaire). Deux voies :
+   - un jeton d'accès personnel à **grain fin**, propriétaire `kaayezi`,
+     **Organization permissions**, **Members**, **Read-only**, sans aucun
+     droit sur les dépôts, de courte durée :
+     `mcp-publisher login github --token <jeton>` ;
+   - plus tard, la publication depuis GitHub Actions (OIDC), sans jeton,
+     à ajouter à `publication.yml`.
+3. Depuis `kaayezi-libs/mcp` :
+
+   ```bash
+   mcp-publisher validate
+   mcp-publisher publish
+   curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.kaayezi/mcp"
+   ```
+
+4. Révoquer le jeton aussitôt (GitHub, **Settings**, **Developer
+   settings**, **Personal access tokens**).
+
+Le schéma de la fiche (`$schema`, daté 2025-12-11) est celui de la
+documentation lue ; `mcp-publisher validate` dit s'il a changé.
 
 ---
 
@@ -320,6 +375,9 @@ version suivante, pas avant.
 
 1. npmjs.com, paquet `@kaayezi/phone`, onglet **Settings**, section
    **Trusted Publisher**, **Select your publisher** : **GitHub Actions**.
+   **Puis la même chose, champ pour champ, sur `@kaayezi/mcp`, le même
+   jour** : le travail `npm` met les deux en attente l'un après l'autre et
+   échoue si l'un n'a pas son éditeur de confiance.
 
    | Champ | Valeur |
    |---|---|
@@ -332,13 +390,15 @@ version suivante, pas avant.
    Tout est sensible à la casse et npm ne vérifie rien à l'enregistrement :
    une faute ne se voit qu'à la publication.
 2. Même page, **Publishing access** : **Require two-factor authentication
-   and disallow tokens**, puis **Update Package Settings**.
+   and disallow tokens**, puis **Update Package Settings** (sur les deux
+   paquets).
 3. GitHub, **Settings**, **Secrets and variables**, **Actions**, onglet
    **Variables**, **New repository variable** : **Name** `NPM_PUBLICATION`,
    **Value** `automatique`, **Add variable**.
 4. Poser l'étiquette (section D). Après l'approbation des environnements
    `pypi` et `npm`, la version attend sur npmjs.com : onglet **Staged
-   Packages** du paquet, **Approve**, code de double authentification. (En
+   Packages** de chaque paquet, **Approve**, code de double
+   authentification ; `@kaayezi/phone` d'abord, `@kaayezi/mcp` ensuite. (En
    ligne de commande : `npm stage list`, puis `npm stage approve <id>`.)
 
 ---
@@ -347,11 +407,13 @@ version suivante, pas avant.
 
 1. Les changements arrivent par demandes de fusion ; pour des données :
    B1, avec le nouveau libellé.
-2. Sur une branche : `python3 outils/version.py X.Y.Z` (npm, son verrou et
-   PyPI), la section `## [X.Y.Z] · date` du `CHANGELOG.md`, demande de
+2. Sur une branche : `python3 outils/version.py X.Y.Z` (les deux paquets
+   npm et le verrou, PyPI, `mcp/server.json`), la section `## [X.Y.Z] · date` du `CHANGELOG.md`, demande de
    fusion, CI verte, fusion.
 3. B6 avec `vX.Y.Z`, puis approuver `pypi` et `npm` dans **Actions**, puis
-   **Approve** dans **Staged Packages** sur npmjs.com. Packagist suit seul.
+   **Approve** dans **Staged Packages** sur npmjs.com (la bibliothèque,
+   puis le serveur MCP). Packagist suit seul. Si le serveur est dans
+   l'annuaire MCP : B10, étape 3, pour la nouvelle version.
 
 **Quelle version.** Une nouvelle publication du référentiel : corrective
 (`0.1.0` vers `0.1.1`), la réponse garde sa forme. Une correction ou un ajout
@@ -379,7 +441,8 @@ publication, donc une nouvelle version corrective.
 
 - **Une version fautive est sortie** : ne rien supprimer, publier la
   suivante. Puis la marquer : npm,
-  `npm deprecate @kaayezi/phone@X.Y.Z "Utiliser X.Y.Z+1"` ; PyPI, page du
+  `npm deprecate @kaayezi/phone@X.Y.Z "Utiliser X.Y.Z+1"` (et de même
+  `@kaayezi/mcp`) ; l'annuaire MCP, `mcp-publisher status` ; PyPI, page du
   projet, **Manage**, **Releases**, **Options**, **Yank** ; Packagist n'a
   pas de retrait : la version suivante suffit.
 - **La CI casse après l'étiquette** : rien ne part vers npm ni PyPI, mais

@@ -4,7 +4,8 @@
 #
 # - PyPI : publication de confiance (OIDC), sans jeton.
 # - npm : publication par étapes (`npm stage publish`, OIDC), à approuver
-#   ensuite sur npmjs.com avec la double authentification. Ce travail ne
+#   ensuite sur npmjs.com avec la double authentification : @kaayezi/phone
+#   d'abord, puis @kaayezi/mcp, qui en dépend à la même version. Ce travail ne
 #   tourne que si la variable NPM_PUBLICATION vaut `automatique` : la toute
 #   première version se publie à la main (docs/PUBLICATION.md).
 # - Packagist : rien à faire ici, il lit l'étiquette par son crochet GitHub.
@@ -87,13 +88,19 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: paquet-npm
-          path: ${{ runner.temp }}/paquet-npm
-      - name: Mettre en attente exactement le paquet testé par la CI
+          path: ${{ runner.temp }}/paquets/paquet-npm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquet-mcp
+          path: ${{ runner.temp }}/paquets/paquet-mcp
+      - name: Mettre en attente exactement les paquets testés par la CI, la bibliothèque puis le serveur MCP
         run: |
-          cd "$RUNNER_TEMP/paquet-npm"
-          tar -xzf ./*.tgz
-          cd package
-          npm stage publish --ignore-scripts
+          for paquet in paquet-npm paquet-mcp; do
+            cd "$RUNNER_TEMP/paquets/$paquet"
+            tar -xzf ./*.tgz
+            cd package
+            npm stage publish --ignore-scripts
+          done
 
   github:
     name: Note de version GitHub

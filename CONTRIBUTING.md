@@ -35,7 +35,7 @@ Une demande de fusion est examinée quand ceci est vert :
 sh outils/tout_tester.sh
 ```
 
-Les trois suites rejouent **tous** les cas de [`conformite/`](conformite/).
+Les suites (les trois bibliothèques et le serveur MCP) rejouent **tous** les cas de [`conformite/`](conformite/).
 Un cas qui échoue est un bogue de la bibliothèque, jamais un cas à
 assouplir. Ce dossier est une **copie** : la source fait foi chez les
 mainteneurs, et une demande de fusion qui le modifie est refusée. Un cas
@@ -98,7 +98,7 @@ donnée :
 ### 6. Les versions
 
 Les mainteneurs publient. Chaque publication du référentiel donne une
-version des trois paquets ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)).
+version de chaque paquet ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)).
 
 En participant, vous acceptez le [code de conduite](CODE_OF_CONDUCT.md).
 
@@ -135,7 +135,7 @@ A pull request is reviewed once this is green:
 sh outils/tout_tester.sh
 ```
 
-The three suites replay **every** case of [`conformite/`](conformite/). A
+The suites (the three libraries and the MCP server) replay **every** case of [`conformite/`](conformite/). A
 failing case is a library bug, never a case to relax. This folder is a
 **copy**: the source of truth lives with the maintainers, and a pull request
 that edits it is refused. Propose a missing case in an issue, with a
@@ -194,6 +194,6 @@ them, and a pull request that touches them is refused. To correct data:
 ### 6. Releases
 
 Maintainers release. Every publication of the referential gives a release
-of the three packages ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)).
+of every package ([`docs/PUBLICATION.md`](docs/PUBLICATION.md)).
 
 By taking part, you accept the [code of conduct](CODE_OF_CONDUCT.md).

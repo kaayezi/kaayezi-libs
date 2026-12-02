@@ -15,12 +15,17 @@ compte : le référentiel est dans le paquet.
 | PHP 8.1 ou plus | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9 ou plus | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 
-Chaque paquet est **autonome** : aucune dépendance à l'exécution, aucun
-code partagé, ses propres données embarquées. Ils ne partagent que ce
+Chaque bibliothèque est **autonome** : aucune dépendance à l'exécution,
+aucun code partagé, ses propres données embarquées. Ils ne partagent que ce
 dépôt, leur numéro de version et les jeux de conformité
 ([`conformite/`](conformite/)) que chacun doit réussir : à la même saisie,
 les trois rendent la même réponse, celle de l'API Kaayezi
 (`POST /v1/numbers/lookup`).
+
+**Pour les assistants et les agents d'IA** : le serveur MCP
+[`@kaayezi/mcp`](mcp/README.md) leur fait consulter le référentiel au lieu
+de répondre de mémoire (`npx -y @kaayezi/mcp`, stdio, sans clé ni compte,
+posé sur `@kaayezi/phone`).
 
 **Pour les agents de code** : chaque paquet livre un `llms.txt`, la
 référence complète de son API, de ses codes et de ses règles d'usage
@@ -65,11 +70,16 @@ the package.
 | PHP 8.1+ | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9+ | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 
-Each package is **standalone**: no runtime dependency, no shared code, its
+Each library is **standalone**: no runtime dependency, no shared code, its
 own embedded data. They only share this repository, their version number
 and the conformance sets ([`conformite/`](conformite/)) each must pass: given
 the same input, all three return the same answer, the one of the Kaayezi API
 (`POST /v1/numbers/lookup`).
+
+**For AI assistants and agents**: the MCP server
+[`@kaayezi/mcp`](mcp/README.md) lets them look the referential up instead of
+answering from memory (`npx -y @kaayezi/mcp`, stdio, no key, no account,
+built on `@kaayezi/phone`).
 
 **For coding agents**: each package ships an `llms.txt`, the complete
 reference of its API, codes and usage rules ([`llms.txt`](llms.txt) indexes
