@@ -1,0 +1,46 @@
+{
+  "name": "@kaayezi/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for AI assistants and agents: look up phone numbers in the published Kaayezi referential, offline, with sourced confidence.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaayezi-mcp": "bin/kaayezi-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "llms.txt"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@kaayezi/phone": "0.1.0"
+  },
+  "mcpName": "io.github.kaayezi/mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "phone",
+    "phone-number",
+    "mobile-money",
+    "operator",
+    "offline"
+  ],
+  "homepage": "https://github.com/kaayezi/kaayezi-libs/tree/main/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/kaayezi/kaayezi-libs/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaayezi/kaayezi-libs.git",
+    "directory": "mcp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --import ./test/resoudre.mjs --test test/*.test.mjs"
+  }
+}

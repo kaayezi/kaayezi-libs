@@ -1,0 +1,197 @@
+# @kaayezi/mcp
+
+> Le serveur MCP de Kaayezi : les assistants et les agents d'IA consultent
+> le référentiel publié des numéros de téléphone au lieu de répondre de
+> mémoire. · The Kaayezi MCP server: AI assistants and agents look phone
+> numbers up in the published Kaayezi referential instead of answering from
+> memory. Validity, type, operator, Mobile Money rail, range confidence, and
+> the referential version that answered. stdio, free, no API key, no
+> account, no network call. Node 18+.
+
+Ce fichier est écrit pour les agents ; il est livré dans le paquet et servi
+par le serveur lui-même (ressource `kaayezi://mcp/llms.txt`). · This file
+is written for agents; it ships inside the package and the server serves it
+as the resource `kaayezi://mcp/llms.txt`.
+
+## Run
+
+```bash
+npx -y @kaayezi/mcp
+```
+
+In an MCP client: command `npx`, arguments `["-y", "@kaayezi/mcp"]`, no
+environment variable. Claude Code:
+
+```bash
+claude mcp add --transport stdio kaayezi -- npx -y @kaayezi/mcp
+```
+
+Options: `--exports <path>` serves published exports (format 1, a file or a
+folder of `*.json`, repeatable) instead of the embedded versions;
+`--version`; `--help`.
+
+## Protocol
+
+stdio, one JSON-RPC 2.0 message per line, UTF-8. Both eras of the MCP
+specification are served:
+
+- **2026-07-28** (current): stateless. Every request carries
+  `_meta["io.modelcontextprotocol/protocolVersion"]` and
+  `_meta["io.modelcontextprotocol/clientCapabilities"]`; `server/discover`
+  describes the server; results carry `resultType`, lists carry `ttlMs`
+  and `cacheScope`.
+- **2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05**: `initialize`, then
+  `notifications/initialized`, then requests without `_meta`; `ping`.
+
+Capabilities: `tools`, `resources`. Methods: `tools/list`, `tools/call`,
+`resources/list`, `resources/read`. One page per list.
+
+## Tools
+
+All three are read-only, idempotent and closed-world (no network).
+
+### `lookup_number`
+
+Arguments: `numbers` (1 to 100 strings, as typed, 64 characters at most
+each; even one number goes in a list) and `country` (ISO 3166-1 alpha-2,
+optional when the inputs start with `+` and a calling code).
+
+Structured result: `results` (one answer per number, same order, every key
+below), `notices` (codes below), `source` (where and when the answer comes
+from). The text content is the same JSON.
+
+```json
+{"name": "lookup_number", "arguments": {"numbers": ["+990 70 00 00 00"], "country": "XA"}}
+```
+
+`XA` (`+990`) and `XB` (`+997`) are fictitious test countries: use them in
+examples, never a real number.
+
+### `list_countries`
+
+No argument. `countries`: each loaded country with `version`,
+`published_at` (ISO 8601 UTC), `sha256` of the export and `origin`
+(`publication` for published data). `embedded`: true when the versions
+come from the package. An empty list means no referential is published in
+this release.
+
+### `explain_result`
+
+Optional `codes` (1 to 50 strings). Returns `entries` (`code`, `kind`,
+`en`, `fr`) for every requested code or field, and `unknown_positions`
+(zero-based positions of the requested codes that are not in the
+catalogue). Without arguments: the whole catalogue.
+
+## Rules for agents · Règles pour les agents
+
+1. **Call `lookup_number` instead of answering from memory** about a
+   number's validity, operator or Mobile Money rail.
+2. **Quote the source**: `referential_version` with every answer, and the
+   publication date from `source.referentials`.
+3. **`ported` is always `null`**: unknown, never "not ported". This server
+   makes no network check; it cannot tell whether a line exists or is
+   active either.
+4. **Check `range.confidence` before trusting `operator`.**
+   `regulator_only` means the regulator's plan only: plausible, not
+   confirmed. `operator` and `mobile_money` come from the prefix
+   (`basis: "prefix"`); do not route money on them without the user's
+   confirmation.
+5. **Read `notices` first.** `NO_REFERENTIAL_LOADED` or
+   `COUNTRY_NOT_LOADED`: say that Kaayezi has no published data for it; do
+   not fill the gap from memory. `TEST_DATA`: the data describes fictitious
+   countries.
+6. **`suggestion` is a proposal**: show it and ask; never replace the
+   user's input silently.
+7. Branch on the stable codes of `reason`, `warnings` and `notices`, never
+   on a message.
+8. Keep the attribution of the data (CC BY 4.0): "Kaayezi" and the
+   referential version.
+
+## Notices
+
+| Code | Meaning |
+|---|---|
+| `NO_REFERENTIAL_LOADED` | No referential is loaded: no country is published in this release |
+| `COUNTRY_NOT_LOADED` | At least one answer is `COUNTRY_UNKNOWN`: that country is not in the loaded data |
+| `TEST_DATA` | Some loaded data is not a publication (fictitious test countries) |
+
+## Answer · Réponse
+
+Every key, always, in this order; `null` when unknown.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `input` | string | The input, unchanged |
+| `valid` | boolean | Allowed characters and length, in a known range that is not `unassigned` |
+| `reason` | Reason \| null | Why it is not valid (table below) |
+| `country` | string \| null | ISO 3166-1 alpha-2 |
+| `flag` | string \| null | Flag emoji computed from `country` |
+| `e164` | string \| null | `+<calling code><national number>`, only when valid |
+| `national` | string \| null | National significant digits, as soon as they are isolated |
+| `display` | string \| null | International display format, only when valid |
+| `type` | string \| null | `mobile`, `fixed_line`, `special`, `short_code` |
+| `range` | object \| null | `{ prefix, confidence, sources }` |
+| `operator` | object \| null | `{ code, name, state, basis }`; `state`: `active`, `troubled`, `closed`, `absorbed` |
+| `mobile_money` | object \| null | `{ rail, basis }` |
+| `ported` | null | Always `null` offline |
+| `suggestion` | string \| null | Proposed corrected input, never applied |
+| `warnings` | Warning[] | Remarks on a valid number (table below) |
+| `referential_version` | string \| null | The referential version that answered, e.g. `"CM 2026.12.1"` |
+
+### `reason`
+
+| Code | FR | EN |
+|---|---|---|
+| `EMPTY_INPUT` | Rien à lire | Nothing to read |
+| `INVALID_CHARACTERS` | Autre chose que des chiffres, espaces, `-` `.` `(` `)` `/` et un `+` en tête | Anything but digits, spaces, `-` `.` `(` `)` `/` and a leading `+` |
+| `COUNTRY_REQUIRED` | Saisie nationale sans pays | National input without a country |
+| `COUNTRY_UNKNOWN` | Pays ou indicatif absent des données chargées | Country or calling code not in the loaded data |
+| `UNEXPECTED_LEADING_ZERO` | Un 0 devant, dans un pays sans préfixe national ; voir `suggestion` | A leading 0 in a country without trunk prefix; see `suggestion` |
+| `SHORT_CODE` | Numéro court (`type` vaut `short_code`) | Short code (`type` is `short_code`) |
+| `LEGACY_FORMAT` | Ancienne longueur ; voir `suggestion` | Legacy length; see `suggestion` |
+| `NUMBER_TOO_SHORT` | Trop court | Too short |
+| `NUMBER_TOO_LONG` | Trop long | Too long |
+| `INVALID_LENGTH` | Longueur hors de celles du pays ou de la plage | Length not allowed for the country or range |
+| `RANGE_UNKNOWN` | Aucune plage connue ne commence ce numéro | No known range starts this number |
+| `RANGE_UNASSIGNED` | La plage existe et n'est pas attribuée | The range exists and is not assigned |
+
+### `warnings`
+
+| Code | FR | EN |
+|---|---|---|
+| `COUNTRY_FROM_CALLING_CODE` | Le pays donné contredit l'indicatif ; l'indicatif l'emporte | The given country contradicts the calling code; the calling code wins |
+| `TRUNK_PREFIX_IN_INTERNATIONAL` | Préfixe national après l'indicatif, retiré | Trunk prefix after the calling code, removed |
+| `RANGE_NOT_IN_REGULATOR_PLAN` | Plage vue en service, absente du plan du régulateur | Range seen in use, absent from the regulator's plan |
+| `SOURCES_DISAGREE` | Les sources de la plage se contredisent | The range's sources disagree |
+| `OPERATOR_TROUBLED` | Opérateur en difficulté | Operator in difficulty |
+| `OPERATOR_CLOSED` | Opérateur fermé | Operator closed |
+| `OPERATOR_ABSORBED` | Opérateur absorbé par un autre | Operator absorbed by another |
+
+### `range.confidence`
+
+| Code | FR | EN |
+|---|---|---|
+| `assigned` | Le régulateur l'attribue, et une preuve du réseau, de l'opérateur ou du terrain le confirme | The regulator assigns it, and network, operator or field evidence confirms it |
+| `observed` | Vue en service (réseau ou terrain), le régulateur ne dit rien | Seen in use (network or field), the regulator says nothing |
+| `regulator_only` | Seul le plan du régulateur en parle | Only the regulator's plan mentions it |
+| `contested` | Deux preuves valides se contredisent | Two valid pieces of evidence disagree |
+| `unassigned` | Aucun usage connu, le régulateur la dit disponible | No known use, the regulator lists it as available |
+
+`range.sources` lists the kinds of evidence: `network`, `operator`,
+`regulator`, `field`, `public_database`, `user_report`.
+
+`operator.state`: `active`, `troubled`, `closed`, `absorbed`. `type`:
+`mobile`, `fixed_line`, `special`, `short_code`. `basis` is always
+`prefix`.
+
+## Data and privacy · Données et vie privée
+
+- The referential is the one embedded in `@kaayezi/phone` at the same
+  version: a new referential publication yields a new release of both
+  packages. `list_countries` says which versions are loaded and when they
+  were published. The server never reads a draft.
+- **Numbers only pass through**: no file, no log, no telemetry, no network
+  call. An error message names the faulty field, never the value received.
+  Nothing is written to `stderr` while serving.
+- Wrong data is reported to Kaayezi, never patched locally.
+- Code under the MIT License, data under CC BY 4.0.

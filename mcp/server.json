@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kaayezi/mcp",
+  "description": "Look up phone numbers in the published Kaayezi referential, offline, with sourced confidence.",
+  "repository": {
+    "url": "https://github.com/kaayezi/kaayezi-libs",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@kaayezi/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
