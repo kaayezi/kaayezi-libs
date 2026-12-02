@@ -14,6 +14,11 @@ updates:
     directory: /js
     schedule:
       interval: monthly
+    ignore:
+      # TypeScript 7 est une réécriture (compilateur natif) : passer de
+      # majeure se décide à la main, pas par une demande automatique.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /python
     schedule:
