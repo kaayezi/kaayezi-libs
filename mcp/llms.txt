@@ -13,6 +13,20 @@ par le serveur lui-même (ressource `kaayezi://mcp/llms.txt`). · This file
 is written for agents; it ships inside the package and the server serves it
 as the resource `kaayezi://mcp/llms.txt`.
 
+## Preview · Préversion
+
+Release 0.1.0 is a **preview**. It embeds one country, Cameroon, referential
+version `CM 2026.11.0` (dated 2026-11-24): the **seed** (`origin: "seed"`
+in the embedded versions), compiled from the regulator's numbering plan,
+public databases and two field observations, before any field
+verification. Of its 108 prefixes, none is `assigned`: 63 `regulator_only`,
+32 `contested`, 11 `unassigned`, 2 `observed`. When you use or explain a
+result, say that the data is a preview and give `range.confidence`; never
+present `operator` or `mobile_money` as confirmed. · La version 0.1.0 est
+une **préversion** : elle embarque la graine camerounaise `CM 2026.11.0`
+(datée du 2026-11-24), avant toute vérification de terrain ; aucun préfixe
+n'y est `assigned`. Dites-le à l'utilisateur.
+
 ## Run
 
 ```bash
@@ -71,7 +85,7 @@ examples, never a real number.
 
 No argument. `countries`: each loaded country with `version`,
 `published_at` (ISO 8601 UTC), `sha256` of the export and `origin`
-(`publication` for published data). `embedded`: true when the versions
+(`publication` for published data, `seed` for a preview). `embedded`: true when the versions
 come from the package. An empty list means no referential is published in
 this release.
 
@@ -98,8 +112,9 @@ catalogue). Without arguments: the whole catalogue.
    confirmation.
 5. **Read `notices` first.** `NO_REFERENTIAL_LOADED` or
    `COUNTRY_NOT_LOADED`: say that Kaayezi has no published data for it; do
-   not fill the gap from memory. `TEST_DATA`: the data describes fictitious
-   countries.
+   not fill the gap from memory. `PREVIEW_DATA`: the data is a country's
+   seed, served before its first publication; tell the user it is a
+   preview. `TEST_DATA`: the data describes fictitious countries.
 6. **`suggestion` is a proposal**: show it and ask; never replace the
    user's input silently.
 7. Branch on the stable codes of `reason`, `warnings` and `notices`, never
@@ -113,7 +128,8 @@ catalogue). Without arguments: the whole catalogue.
 |---|---|
 | `NO_REFERENTIAL_LOADED` | No referential is loaded: no country is published in this release |
 | `COUNTRY_NOT_LOADED` | At least one answer is `COUNTRY_UNKNOWN`: that country is not in the loaded data |
-| `TEST_DATA` | Some loaded data is not a publication (fictitious test countries) |
+| `PREVIEW_DATA` | Some loaded data is a preview: a country's seed (`origin: "seed"`), embedded in a 0.x release before its first publication |
+| `TEST_DATA` | Some loaded data is neither a publication nor a preview (fictitious test countries) |
 
 ## Answer · Réponse
 
@@ -136,7 +152,7 @@ Every key, always, in this order; `null` when unknown.
 | `ported` | null | Always `null` offline |
 | `suggestion` | string \| null | Proposed corrected input, never applied |
 | `warnings` | Warning[] | Remarks on a valid number (table below) |
-| `referential_version` | string \| null | The referential version that answered, e.g. `"CM 2026.12.1"` |
+| `referential_version` | string \| null | The referential version that answered, e.g. `"CM 2026.11.0"` |
 
 ### `reason`
 

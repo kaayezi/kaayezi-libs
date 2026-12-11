@@ -77,10 +77,11 @@ final class Referential
     }
 
     /**
-     * Ce que le paquet embarque : pays, version publiée, empreinte SHA-256 du
-     * fichier, date de publication.
+     * Ce que le paquet embarque : pays, version, empreinte SHA-256 du fichier,
+     * date et origine (« publication », ou « seed » : la graine compilée,
+     * embarquée en préversion 0.x seulement).
      *
-     * @return list<array{country: string, version: string, sha256: string, published_at: string}>
+     * @return list<array{country: string, version: string, sha256: string, published_at: string, origin: string}>
      */
     public static function embeddedVersions(): array
     {
@@ -89,6 +90,7 @@ final class Referential
             'version' => $entry['version'],
             'sha256' => $entry['sha256'],
             'published_at' => $entry['published_at'],
+            'origin' => $entry['origin'],
         ], self::manifest()['exports']);
     }
 

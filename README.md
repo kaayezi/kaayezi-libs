@@ -15,6 +15,18 @@ compte : le référentiel est dans le paquet.
 | PHP 8.1 ou plus | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9 ou plus | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 
+> **Préversion 0.1.0.** Chaque paquet embarque un seul pays, le Cameroun, dans
+> la version `CM 2026.11.0` du référentiel, datée du 2026-11-24 : **la
+> graine** (`origin: "seed"`), compilée depuis le plan de numérotation du
+> régulateur, des bases publiques et deux observations de terrain, **avant
+> toute vérification de terrain**. Sur ses 108 préfixes, aucun n'est
+> `assigned` : 63 sont `regulator_only` (le plan du régulateur seul,
+> plausible mais non confirmé), 32 `contested`, 11 `unassigned`, 2
+> `observed`. Lisez `range.confidence` avant de vous fier à `operator`, et
+> ne routez pas d'argent sur ce seul résultat. La forme de la réponse peut
+> encore changer avant la 1.0 ; chaque version du référentiel que Kaayezi
+> publiera arrivera par une nouvelle version des paquets.
+
 Chaque bibliothèque est **autonome** : aucune dépendance à l'exécution,
 aucun code partagé, ses propres données embarquées. Ils ne partagent que ce
 dépôt, leur numéro de version et les jeux de conformité
@@ -69,6 +81,17 @@ the package.
 | JavaScript, TypeScript (Node 18+, browsers) | `npm install kaayezi-phone` | [`js/`](js/README.md) |
 | PHP 8.1+ | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9+ | `pip install kaayezi-phone` | [`python/`](python/README.md) |
+
+> **Preview 0.1.0.** Each package embeds a single country, Cameroon, in
+> referential version `CM 2026.11.0`, dated 2026-11-24: **the seed**
+> (`origin: "seed"`), compiled from the regulator's numbering plan, public
+> databases and two field observations, **before any field verification**.
+> Of its 108 prefixes, none is `assigned`: 63 are `regulator_only` (the
+> regulator's plan only: plausible, not confirmed), 32 `contested`, 11
+> `unassigned`, 2 `observed`. Read `range.confidence` before trusting
+> `operator`, and do not route money on this result alone. The answer shape
+> may still change before 1.0; every referential version Kaayezi publishes
+> will arrive in a new release of the packages.
 
 Each library is **standalone**: no runtime dependency, no shared code, its
 own embedded data. They only share this repository, their version number

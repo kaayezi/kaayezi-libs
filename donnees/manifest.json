@@ -1,4 +1,13 @@
 {
   "format": 1,
-  "exports": []
+  "exports": [
+    {
+      "country": "CM",
+      "version": "CM 2026.11.0",
+      "sha256": "d6bf7b9b2582e1e136595980619d6ed645f3730c1385694ffe4f8b06fa17f514",
+      "published_at": "2026-11-24T00:00:00Z",
+      "origin": "seed",
+      "file": "CM.json"
+    }
+  ]
 }

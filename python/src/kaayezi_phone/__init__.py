@@ -421,8 +421,12 @@ def embedded() -> Referential:
 
 
 def embedded_versions() -> List[Dict[str, str]]:
-    """Ce que le paquet embarque : pays, version publiée, empreinte SHA-256 du fichier, date."""
-    return [{"country": e["country"], "version": e["version"], "sha256": e["sha256"], "published_at": e["published_at"]}
+    """Ce que le paquet embarque : pays, version, empreinte SHA-256 du fichier, date et origine.
+
+    L'origine vaut "publication", ou "seed" : la graine compilée, embarquée en préversion (0.x) seulement.
+    """
+    return [{"country": e["country"], "version": e["version"], "sha256": e["sha256"], "published_at": e["published_at"],
+             "origin": e["origin"]}
             for e in _manifest()["exports"]]
 
 

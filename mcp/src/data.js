@@ -20,9 +20,9 @@ import { Referential, embedded, embeddedVersions } from "kaayezi-phone";
 
 /** Les versions embarquées dans le paquet installé. */
 export function embeddedData() {
-  // kaayezi-phone n'embarque que des versions publiées (outils/embarquer.py) : leur origine est la publication.
-  const loaded = embeddedVersions().map(({ country, version, sha256, published_at }) =>
-    ({ country, version, published_at: published_at ?? null, sha256, origin: "publication" }));
+  // kaayezi-phone n'embarque que des publications, ou une graine en préversion 0.x (outils/embarquer.py).
+  const loaded = embeddedVersions().map(({ country, version, sha256, published_at, origin }) =>
+    ({ country, version, published_at: published_at ?? null, sha256, origin: origin ?? null }));
   return { engine: embedded(), loaded: sortByCountry(loaded), embedded: true };
 }
 

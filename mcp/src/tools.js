@@ -24,8 +24,11 @@ const NOTICES = {
     + "Do not answer from memory; tell the user that no verified data is available.",
   COUNTRY_NOT_LOADED: "At least one answer is COUNTRY_UNKNOWN: that country or calling code is not in the loaded data "
     + "(see list_countries). Do not fill the gap from memory.",
-  TEST_DATA: "Some loaded data is not a publication (origin is not \"publication\"), for example the fictitious test "
-    + "countries: it describes no real network.",
+  PREVIEW_DATA: "Some loaded data is a preview (origin \"seed\"): the compiled seed of a country, embedded in a 0.x "
+    + "release before its first publication. Trust each range only as far as its confidence says, and tell the user "
+    + "the data is a preview.",
+  TEST_DATA: "Some loaded data is neither a publication nor a preview (origin is not \"publication\" or \"seed\"), "
+    + "for example the fictitious test countries: it describes no real network.",
 };
 
 // Les schémas : JSON Schema 2020-12, le dialecte par défaut de MCP.
@@ -48,7 +51,7 @@ const SOURCE_SCHEMA = {
           version: { type: "string", description: "Referential version label." },
           published_at: { ...nullable("string"), description: "Publication date, ISO 8601 UTC." },
           sha256: { type: "string", description: "SHA-256 of the export file." },
-          origin: { ...nullable("string"), description: "\"publication\" for published data." },
+          origin: { ...nullable("string"), description: "\"publication\" for published data, \"seed\" for a preview." },
         },
         required: ["country", "version", "published_at", "sha256", "origin"],
       },
@@ -270,7 +273,8 @@ export function createTools(data, server) {
   const dataNotices = () => {
     const list = [];
     if (data.loaded.length === 0) list.push(notice("NO_REFERENTIAL_LOADED"));
-    if (data.loaded.some((l) => l.origin !== "publication")) list.push(notice("TEST_DATA"));
+    if (data.loaded.some((l) => l.origin === "seed")) list.push(notice("PREVIEW_DATA"));
+    if (data.loaded.some((l) => l.origin !== "publication" && l.origin !== "seed")) list.push(notice("TEST_DATA"));
     return list;
   };
 

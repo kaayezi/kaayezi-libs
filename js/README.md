@@ -12,6 +12,18 @@ compte.
 ESM avec ses types, aucune dépendance. Node 18 ou plus, navigateurs et
 empaqueteurs.
 
+> **Préversion 0.1.0.** Le paquet embarque un seul pays, le Cameroun, dans
+> la version `CM 2026.11.0` du référentiel, datée du 2026-11-24 : **la
+> graine** (`origin: "seed"`), compilée depuis le plan de numérotation du
+> régulateur, des bases publiques et deux observations de terrain, **avant
+> toute vérification de terrain**. Sur ses 108 préfixes, aucun n'est
+> `assigned` : 63 sont `regulator_only` (le plan du régulateur seul,
+> plausible mais non confirmé), 32 `contested`, 11 `unassigned`, 2
+> `observed`. Lisez `range.confidence` avant de vous fier à `operator`, et
+> ne routez pas d'argent sur ce seul résultat. La forme de la réponse peut
+> encore changer avant la 1.0 ; chaque version du référentiel que Kaayezi
+> publiera arrivera par une nouvelle version du paquet.
+
 ```bash
 npm install kaayezi-phone
 ```
@@ -78,6 +90,17 @@ operator, Mobile Money rail and range confidence, from the Kaayezi open
 referential. No network call, no API key, no account.
 
 ESM with types, no dependency. Node 18+, browsers and bundlers.
+
+> **Preview 0.1.0.** The package embeds a single country, Cameroon, in
+> referential version `CM 2026.11.0`, dated 2026-11-24: **the seed**
+> (`origin: "seed"`), compiled from the regulator's numbering plan, public
+> databases and two field observations, **before any field verification**.
+> Of its 108 prefixes, none is `assigned`: 63 are `regulator_only` (the
+> regulator's plan only: plausible, not confirmed), 32 `contested`, 11
+> `unassigned`, 2 `observed`. Read `range.confidence` before trusting
+> `operator`, and do not route money on this result alone. The answer shape
+> may still change before 1.0; every referential version Kaayezi publishes
+> will arrive in a new release of the package.
 
 ```bash
 npm install kaayezi-phone

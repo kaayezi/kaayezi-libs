@@ -27,3 +27,13 @@ their version number.
   server on stdio: three tools, its `llms.txt` as a resource, MCP
   revisions 2026-07-28 and 2025-11-25 (and earlier), no dependency but
   `kaayezi-phone`.
+- **Préversion** : les paquets embarquent la graine camerounaise
+  `CM 2026.11.0` (datée du 2026-11-24, `origin: "seed"`), avant toute
+  vérification de terrain ; aucun préfixe n'y est `assigned`. L'origine se
+  lit dans les versions embarquées (`origin`), et le serveur MCP rend
+  l'avis `PREVIEW_DATA`. · **Preview**: the packages embed the Cameroonian
+  seed `CM 2026.11.0` (dated 2026-11-24, `origin: "seed"`), before any field
+  verification; no prefix is `assigned`. The embedded versions carry
+  `origin`, and the MCP server returns the `PREVIEW_DATA` notice.
+- Sur npm, les paquets sont sans portée : `kaayezi-phone` et `kaayezi-mcp`.
+  · On npm, the packages are unscoped: `kaayezi-phone` and `kaayezi-mcp`.

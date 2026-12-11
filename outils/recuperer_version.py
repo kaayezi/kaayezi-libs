@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Pose une version publiée du référentiel dans donnees/, empreinte vérifiée.
 
-Deux origines possibles :
+Trois origines possibles :
 
     # le dépôt local des versions de kaayezi-api (fichiers <PAYS>-<sha256>.json)
     python3 outils/recuperer_version.py --depot ../kaayezi-api/storage/app/referentiel --libelle "CM 2026.12.1"
 
     # l'API publique : GET /v1/versions/{label}, sans clé
     python3 outils/recuperer_version.py --api https://<hôte>/v1 --libelle "CM 2026.12.1" --sha256 <empreinte>
+
+    # la graine compilée, en préversion seulement (paquets en 0.x)
+    python3 outils/recuperer_version.py --graine ../kaayezi-api/conformite/exports/<PAYS>.json --libelle "<PAYS> 2026.11.0"
 
 L'empreinte SHA-256 est celle du fichier, octet pour octet (ARCHITECTURE
 section 5.1). Le script la calcule et la compare au nom du fichier (dépôt) ou
@@ -16,6 +19,12 @@ lit dans la console ou le journal de publication, pas dans la réponse qu'on
 vérifie). Il refuse tout export qui n'est pas une publication (`origin` vaut
 `seed` ou `fixture`), qui n'a pas le libellé demandé, ou que la bibliothèque
 Python refuse de charger. Rien n'est écrit tant que tout n'est pas vérifié.
+
+L'exception de la graine (`--graine`, accordée par Doumba Jean Calvain le
+2026-12-11) : tant que les paquets sont en 0.x, une graine compilée
+(`origin` vaut `seed`) s'embarque, pour que les bibliothèques servent avant
+la première publication. Le manifeste garde son origine, et chaque paquet la
+dit (`embeddedVersions()`). Un pays fictif (`fixture`) ne s'embarque jamais.
 
 Ensuite : `python3 outils/embarquer.py` recopie donnees/ dans les trois paquets.
 """
@@ -36,6 +45,7 @@ DONNEES = RACINE / "donnees"
 sys.path.insert(0, str(RACINE / "python" / "src"))
 
 from kaayezi_phone import InvalidExportError, Referential  # noqa: E402
+from version import lire as lire_version  # noqa: E402
 
 LIBELLE = re.compile(r"^([A-Z]{2}) \S+$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -78,7 +88,15 @@ def depuis_l_api(base: str, libelle: str) -> tuple[bytes, str]:
     return contenu, etag
 
 
-def verifier(contenu: bytes, annonce: str, attendu: str | None, libelle: str, pays: str) -> dict:
+def depuis_la_graine(fichier: Path) -> tuple[bytes, str]:
+    if not lire_version()[0].startswith("0."):
+        raise Refus("Une graine ne s'embarque que dans une préversion (0.x) : publier le pays d'abord.")
+    contenu = fichier.read_bytes()
+    return contenu, hashlib.sha256(contenu).hexdigest()
+
+
+def verifier(contenu: bytes, annonce: str, attendu: str | None, libelle: str, pays: str,
+             origine: str = "publication") -> dict:
     calcule = hashlib.sha256(contenu).hexdigest()
     if calcule != annonce:
         raise Refus(f"Empreinte calculée {calcule}, annoncée {annonce} : fichier altéré ou tronqué.")
@@ -89,8 +107,9 @@ def verifier(contenu: bytes, annonce: str, attendu: str | None, libelle: str, pa
         Referential([export])
     except (ValueError, InvalidExportError) as erreur:
         raise Refus(f"Export illisible : {erreur}") from erreur
-    if export.get("origin") != "publication":
-        raise Refus(f"Origine « {export.get('origin')} » : seule une publication s'embarque, jamais la graine ni un pays fictif.")
+    if export.get("origin") != origine:
+        raise Refus(f"Origine « {export.get('origin')} », attendue « {origine} » : jamais un pays fictif, "
+                    "et la graine seulement par --graine.")
     if export.get("country") != pays or export.get("version") != libelle:
         raise Refus(f"L'export dit {export.get('country')} « {export.get('version')} », pas {pays} « {libelle} ».")
     if not isinstance(export.get("published_at"), str):
@@ -111,7 +130,7 @@ def poser(contenu: bytes, export: dict, sha: str) -> Path:
     manifeste = json.loads(chemin_manifeste.read_text(encoding="utf-8"))
     entrees = [e for e in manifeste["exports"] if e["country"] != pays]
     entrees.append({"country": pays, "version": export["version"], "sha256": sha,
-                    "published_at": export["published_at"], "file": fichier.name})
+                    "published_at": export["published_at"], "origin": export["origin"], "file": fichier.name})
     manifeste["exports"] = sorted(entrees, key=lambda e: e["country"])
     chemin_manifeste.write_text(json.dumps(manifeste, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return fichier
@@ -122,6 +141,7 @@ def main() -> int:
     origine = parseur.add_mutually_exclusive_group(required=True)
     origine.add_argument("--depot", type=Path, help="dossier des versions de kaayezi-api")
     origine.add_argument("--api", help="adresse de l'API, jusqu'à /v1 compris")
+    origine.add_argument("--graine", type=Path, help="un export compilé de la graine (préversion 0.x seulement)")
     parseur.add_argument("--libelle", required=True, help="« CM 2026.12.1 »")
     parseur.add_argument("--sha256", help="l'empreinte attendue, lue ailleurs que dans la réponse")
     args = parseur.parse_args()
@@ -136,8 +156,13 @@ def main() -> int:
         parseur.error("--sha256 : 64 caractères hexadécimaux en minuscules")
 
     try:
-        contenu, annonce = depuis_le_depot(args.depot, args.libelle, pays) if args.depot else depuis_l_api(args.api, args.libelle)
-        export = verifier(contenu, annonce, args.sha256, args.libelle, pays)
+        if args.graine:
+            contenu, annonce = depuis_la_graine(args.graine)
+        elif args.depot:
+            contenu, annonce = depuis_le_depot(args.depot, args.libelle, pays)
+        else:
+            contenu, annonce = depuis_l_api(args.api, args.libelle)
+        export = verifier(contenu, annonce, args.sha256, args.libelle, pays, "seed" if args.graine else "publication")
         fichier = poser(contenu, export, annonce)
     except Refus as refus:
         print(f"Refusé : {refus}", file=sys.stderr)

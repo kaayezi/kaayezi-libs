@@ -11,9 +11,21 @@ plage (`confidence`), d'où vient l'opérateur (`basis`) et la version du
 référentiel qui a répondu (`referential_version`).
 
 Gratuit, sans clé, sans compte, **sans appel réseau** : le serveur tourne
-sur le poste, sur stdio, et sert les versions publiées embarquées dans
+sur le poste, sur stdio, et sert les versions embarquées dans
 [`kaayezi-phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), sa seule dépendance, à la même
 version. Node 18 ou plus.
+
+> **Préversion 0.1.0.** Le serveur sert un seul pays, le Cameroun, dans
+> la version `CM 2026.11.0` du référentiel, datée du 2026-11-24 : **la
+> graine** (`origin: "seed"`), compilée depuis le plan de numérotation du
+> régulateur, des bases publiques et deux observations de terrain, **avant
+> toute vérification de terrain**. Sur ses 108 préfixes, aucun n'est
+> `assigned` : 63 sont `regulator_only` (le plan du régulateur seul,
+> plausible mais non confirmé), 32 `contested`, 11 `unassigned`, 2
+> `observed`. Lisez `range.confidence` avant de vous fier à `operator`, et
+> ne routez pas d'argent sur ce seul résultat. La forme de la réponse peut
+> encore changer avant la 1.0 ; chaque version du référentiel que Kaayezi
+> publiera arrivera par une nouvelle version du paquet.
 
 ```bash
 npx -y kaayezi-mcp
@@ -31,14 +43,14 @@ Les noms, les codes et les descriptions des outils sont en anglais, stables.
 Chaque réponse porte sa `source` (Kaayezi, version et date de chaque
 référentiel chargé, licence des données, `network_check: false`) et des
 `notices` à codes stables : `NO_REFERENTIAL_LOADED` quand rien n'est
-chargé, `COUNTRY_NOT_LOADED` quand un pays manque, `TEST_DATA` pour les
-pays fictifs. Le serveur sert aussi sa doc pour les agents, en ressource
+chargé, `COUNTRY_NOT_LOADED` quand un pays manque, `PREVIEW_DATA` pour une
+graine servie en préversion, `TEST_DATA` pour les pays fictifs. Le serveur sert aussi sa doc pour les agents, en ressource
 (`kaayezi://mcp/llms.txt`). Toute la référence : [`llms.txt`](https://github.com/kaayezi/kaayezi-libs/blob/main/mcp/llms.txt).
 
-**Aujourd'hui, aucun pays n'est embarqué** : Kaayezi n'a encore rien
-publié. Le serveur le dit (`NO_REFERENTIAL_LOADED`) au lieu d'inventer, et
-chaque recherche rend `COUNTRY_UNKNOWN`. Les pays arrivent avec la
-publication du référentiel, par une nouvelle version du paquet.
+**En préversion, le serveur le dit** : tant qu'il sert la graine
+(`origin: "seed"`), chaque réponse porte l'avis `PREVIEW_DATA`, pour que
+l'assistant prévienne l'utilisateur au lieu de présenter l'opérateur comme
+confirmé. Un pays absent reste `COUNTRY_UNKNOWN` (`COUNTRY_NOT_LOADED`).
 
 ### Configurer un client MCP
 
@@ -150,9 +162,20 @@ operator comes from (`basis`) and the referential version that answered
 (`referential_version`).
 
 Free, no key, no account, **no network call**: the server runs locally, on
-stdio, and serves the published versions embedded in
+stdio, and serves the versions embedded in
 [`kaayezi-phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), its only dependency, at the same
 version. Node 18+.
+
+> **Preview 0.1.0.** The server serves a single country, Cameroon, in
+> referential version `CM 2026.11.0`, dated 2026-11-24: **the seed**
+> (`origin: "seed"`), compiled from the regulator's numbering plan, public
+> databases and two field observations, **before any field verification**.
+> Of its 108 prefixes, none is `assigned`: 63 are `regulator_only` (the
+> regulator's plan only: plausible, not confirmed), 32 `contested`, 11
+> `unassigned`, 2 `observed`. Read `range.confidence` before trusting
+> `operator`, and do not route money on this result alone. The answer shape
+> may still change before 1.0; every referential version Kaayezi publishes
+> will arrive in a new release of the package.
 
 ```bash
 npx -y kaayezi-mcp
@@ -169,14 +192,14 @@ npx -y kaayezi-mcp
 Every answer carries its `source` (Kaayezi, version and date of each loaded
 referential, data license, `network_check: false`) and `notices` with
 stable codes: `NO_REFERENTIAL_LOADED` when nothing is loaded,
-`COUNTRY_NOT_LOADED` when a country is missing, `TEST_DATA` for the
-fictitious countries. The server also serves its agent documentation as a
+`COUNTRY_NOT_LOADED` when a country is missing, `PREVIEW_DATA` for a seed
+served as a preview, `TEST_DATA` for the fictitious countries. The server also serves its agent documentation as a
 resource (`kaayezi://mcp/llms.txt`). Full reference: [`llms.txt`](https://github.com/kaayezi/kaayezi-libs/blob/main/mcp/llms.txt).
 
-**Today no country is embedded**: Kaayezi has published nothing yet. The
-server says so (`NO_REFERENTIAL_LOADED`) instead of making things up, and
-every lookup answers `COUNTRY_UNKNOWN`. Countries arrive with the
-referential publication, in a new release of the package.
+**In preview, the server says so**: while it serves the seed
+(`origin: "seed"`), every answer carries the `PREVIEW_DATA` notice, so the
+assistant warns the user instead of presenting the operator as confirmed.
+A missing country stays `COUNTRY_UNKNOWN` (`COUNTRY_NOT_LOADED`).
 
 ### Configure an MCP client
 

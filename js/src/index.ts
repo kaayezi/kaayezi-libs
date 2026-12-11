@@ -73,6 +73,8 @@ export interface EmbeddedVersion {
   version: string;
   sha256: string;
   published_at: string;
+  /** "publication", ou "seed" : la graine compilée, embarquée en préversion (0.x) seulement. */
+  origin: string;
 }
 
 /** Un export qui ne respecte pas le format 1 : rien n'est chargé. */
@@ -459,9 +461,10 @@ export function embedded(): Referential {
   return embeddedReferential;
 }
 
-/** Ce que le paquet embarque : pays, version publiée, empreinte SHA-256 du fichier, date. */
+/** Ce que le paquet embarque : pays, version, empreinte SHA-256 du fichier, date et origine. */
 export function embeddedVersions(): EmbeddedVersion[] {
-  return manifest.exports.map(({ country, version, sha256, published_at }) => ({ country, version, sha256, published_at }));
+  return manifest.exports.map(({ country, version, sha256, published_at, origin }) =>
+    ({ country, version, sha256, published_at, origin }));
 }
 
 /** Chercher dans les versions embarquées. */

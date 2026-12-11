@@ -226,6 +226,16 @@ test("sans pays embarqué, le serveur le dit au lieu d'inventer", { skip: embedd
   await closedCleanly(client);
 });
 
+test("une graine embarquée en préversion est dite : origine et avis PREVIEW_DATA", { skip: !embeddedVersions().some((v) => v.origin === "seed") && "aucune graine embarquée" }, async () => {
+  const client = server();
+  await legacyOpen(client);
+  const countries = (await client.request("tools/call", { name: "list_countries" })).result.structuredContent;
+  assert.deepEqual(countries.countries.map((c) => [c.country, c.version, c.origin]),
+    embeddedVersions().map((v) => [v.country, v.version, v.origin]));
+  assert.deepEqual(countries.notices.map((n) => n.code), ["PREVIEW_DATA"]);
+  await closedCleanly(client);
+});
+
 test("un export invalide arrête le serveur avant tout service, sans rien charger", async () => {
   const client = server("--exports", join(root, "package.json"));
   const { code, stderr } = await client.close();

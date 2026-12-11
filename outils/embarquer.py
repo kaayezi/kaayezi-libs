@@ -10,8 +10,10 @@ fichiers tels quels ; js/donnees/index.js les reçoit en module ESM, pour se
 charger partout (Node, navigateur, empaqueteur) sans lire de fichier.
 
 Avant toute copie, chaque export est revérifié : empreinte du manifeste,
-origine `publication`, chargement par la bibliothèque Python. Une graine ou
-un pays fictif n'entre jamais dans un paquet.
+origine `publication`, chargement par la bibliothèque Python. Un pays fictif
+n'entre jamais dans un paquet ; une graine (`seed`) seulement tant que les
+paquets sont en 0.x (exception accordée le 2026-12-11, voir
+outils/recuperer_version.py).
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ DONNEES = RACINE / "donnees"
 sys.path.insert(0, str(RACINE / "python" / "src"))
 
 from kaayezi_phone import Referential  # noqa: E402
+from version import lire as lire_version  # noqa: E402
 
 COPIES = [RACINE / "php" / "donnees", RACINE / "python" / "src" / "kaayezi_phone" / "donnees"]
 MODULE_JS = RACINE / "js" / "donnees" / "index.js"
@@ -34,6 +37,7 @@ MODULE_JS = RACINE / "js" / "donnees" / "index.js"
 
 def lire_et_verifier() -> tuple[dict, dict[str, bytes]]:
     manifeste = json.loads((DONNEES / "manifest.json").read_text(encoding="utf-8"))
+    preversion = lire_version()[0].startswith("0.")
     fichiers: dict[str, bytes] = {}
     documents = []
     for entree in manifeste["exports"]:
@@ -41,8 +45,12 @@ def lire_et_verifier() -> tuple[dict, dict[str, bytes]]:
         if hashlib.sha256(contenu).hexdigest() != entree["sha256"]:
             raise SystemExit(f"{entree['file']} : l'empreinte ne correspond pas au manifeste.")
         export = json.loads(contenu)
-        if export.get("origin") != "publication":
-            raise SystemExit(f"{entree['file']} : origine « {export.get('origin')} », seule une publication s'embarque.")
+        origine = export.get("origin")
+        if origine != "publication" and not (origine == "seed" and preversion):
+            raise SystemExit(f"{entree['file']} : origine « {origine} », seule une publication s'embarque "
+                             "(une graine, en préversion 0.x seulement).")
+        if entree.get("origin") != origine:
+            raise SystemExit(f"{entree['file']} : le manifeste ne dit pas l'origine du fichier.")
         if export.get("version") != entree["version"] or export.get("country") != entree["country"]:
             raise SystemExit(f"{entree['file']} : le manifeste ne dit pas la même version que le fichier.")
         fichiers[entree["file"]] = contenu

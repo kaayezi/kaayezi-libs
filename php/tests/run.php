@@ -93,6 +93,7 @@ foreach ($manifeste['exports'] as $entree) {
 $verifier(count(Referential::embedded()->countries()) === count($manifeste['exports']), 'chargement des données embarquées');
 $verifier(Referential::embeddedVersions() === array_map(static fn (array $e): array => [
     'country' => $e['country'], 'version' => $e['version'], 'sha256' => $e['sha256'], 'published_at' => $e['published_at'],
+    'origin' => $e['origin'],
 ], $manifeste['exports']), 'embeddedVersions()');
 
 echo 'PHP '.PHP_VERSION." · {$cas} cas de conformité, {$passes} vérifications réussies, ".count($echecs)." échec(s)\n";

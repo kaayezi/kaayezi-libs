@@ -10,6 +10,20 @@ Ce fichier est écrit pour les agents de code ; il est livré dans le paquet
 (`kaayezi_phone/llms.txt`). · This file is written for coding agents; it
 ships inside the package.
 
+## Preview · Préversion
+
+Release 0.1.0 is a **preview**. It embeds one country, Cameroon, referential
+version `CM 2026.11.0` (dated 2026-11-24): the **seed** (`origin: "seed"`
+in the embedded versions), compiled from the regulator's numbering plan,
+public databases and two field observations, before any field
+verification. Of its 108 prefixes, none is `assigned`: 63 `regulator_only`,
+32 `contested`, 11 `unassigned`, 2 `observed`. When you use or explain a
+result, say that the data is a preview and give `range.confidence`; never
+present `operator` or `mobile_money` as confirmed. · La version 0.1.0 est
+une **préversion** : elle embarque la graine camerounaise `CM 2026.11.0`
+(datée du 2026-11-24), avant toute vérification de terrain ; aucun préfixe
+n'y est `assigned`. Dites-le à l'utilisateur.
+
 ## Install
 
 ```bash
@@ -24,7 +38,7 @@ The distribution is `kaayezi-phone`; the module is `kaayezi_phone`.
 from kaayezi_phone import embedded_versions, lookup
 
 # Countries embedded in the installed version, and their referential version.
-embedded_versions()  # [{"country": "CM", "version": "CM 2026.12.1", "sha256": "…", "published_at": "…"}]
+embedded_versions()  # [{"country": "CM", "version": "CM 2026.11.0", "sha256": "…", "published_at": "…", "origin": "seed"}]
 
 # Country = ISO 3166-1 alpha-2. Required for a national input, optional for "+<calling code>…".
 answer = lookup(user_input, "CM")
@@ -95,7 +109,7 @@ A dict with every key, always, in this order; `None` when unknown.
 | `ported` | None | Always `None` offline |
 | `suggestion` | str \| None | Proposed corrected input, never applied |
 | `warnings` | list[str] | Remarks on a valid number (table below) |
-| `referential_version` | str \| None | The referential version that answered, e.g. `"CM 2026.12.1"` |
+| `referential_version` | str \| None | The referential version that answered, e.g. `"CM 2026.11.0"` |
 
 ### `reason`
 

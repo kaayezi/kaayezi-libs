@@ -161,14 +161,33 @@ tourné** : un rouge au premier passage se corrige avant tout le reste.
 
 ---
 
-## Partie B · La première version, 0.1.0 (le jour où CM est publié)
+## Partie B · La première version, 0.1.0 (la préversion)
 
-**On ne publie pas un paquet sans données** : la 0.1.0 part avec la
-première version publiée du référentiel camerounais.
+**On ne publie pas un paquet sans données.** Décision de Doumba Jean
+Calvain, le 2026-12-11 : pour que les bibliothèques servent avant la
+première publication de CM, la 0.1.0 part en **préversion** avec la
+graine compilée `CM 2026.11.0` (`origin: "seed"`, datée du 2026-11-24),
+telle que la compilent les jeux de conformité de l'API, avec ses niveaux
+de confiance honnêtes : aucun préfixe `assigned`. Les versions publiées en
+local par la console (`CM 2026.12.1`, `CM 2026.12.2`) ne s'embarquent pas :
+leurs preuves de terrain sont des essais. Le README, chaque `llms.txt` et
+chaque fiche de registre disent la préversion, en français et en anglais ;
+le serveur MCP rend l'avis `PREVIEW_DATA`. Cette exception ne vaut que pour
+les versions 0.x (`outils/embarquer.py` refuse une graine au-delà).
 
 ### B1. Embarquer les données
 
-Sur une branche, depuis `kaayezi-libs` :
+**Pour la 0.1.0, c'est fait** (la graine, depuis le poste des
+mainteneurs, à côté de `kaayezi-api`) :
+
+```bash
+python3 outils/recuperer_version.py --graine ../kaayezi-api/conformite/exports/CM.json --libelle "CM 2026.11.0"
+python3 outils/embarquer.py
+sh outils/tout_tester.sh
+```
+
+**Le jour où CM est publié** (une version suivante, D), la publication
+remplace la graine, sur une branche :
 
 ```bash
 git switch -c donnees/cm-2026-12-1
@@ -179,17 +198,13 @@ sh outils/tout_tester.sh
 
 L'empreinte vient de la page de la publication dans la console ; le script
 la recompare au fichier et à l'ETag de l'API. Sur le poste de l'API,
-`--depot <dossier des versions>` remplace `--api`.
+`--depot <dossier des versions>` remplace `--api`. Dans `CHANGELOG.md`,
+ajouter la ligne des données, puis demande de fusion, CI verte, fusion
+(squash).
 
-Dans `CHANGELOG.md`, remplacer `## [0.1.0] · non publiée · unreleased` par
-`## [0.1.0] · 2026-MM-JJ` et ajouter la ligne des données. Puis :
-
-```bash
-git add -A && git commit -s -m "Données : CM 2026.12.1, version 0.1.0"
-git push -u origin donnees/cm-2026-12-1
-```
-
-Ouvrir la demande de fusion, attendre la CI verte, fusionner (squash).
+Avant l'étiquette de la 0.1.0 : dans `CHANGELOG.md`, remplacer
+`## [0.1.0] · non publiée · unreleased` par `## [0.1.0] · 2026-MM-JJ` (le
+jour de l'étiquette), et commiter sur `main`.
 
 ### B2. Rendre le dépôt public
 
@@ -433,8 +448,12 @@ publication, donc une nouvelle version corrective.
       manque.
 - [ ] `python3 outils/verifier_conformite.py` dit « Zéro écart » sur le
       poste des mainteneurs.
-- [ ] Aucun export d'un vrai pays dans l'histoire git avant sa publication :
+- [ ] Aucun export d'un vrai pays dans l'histoire git, hors la graine
+      `CM 2026.11.0` de la préversion (décision du 2026-12-11) :
       `git log --all --stat -- donnees/`.
+- [ ] Doumba Jean Calvain sait que le nom Kaayezi n'est pas encore protégé
+      (recherche d'antériorité OAPI, domaines non achetés) : un dépôt public
+      et des paquets publiés montrent le nom à tous.
 
 ---
 
