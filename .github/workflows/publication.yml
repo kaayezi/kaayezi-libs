@@ -4,8 +4,8 @@
 #
 # - PyPI : publication de confiance (OIDC), sans jeton.
 # - npm : publication par étapes (`npm stage publish`, OIDC), à approuver
-#   ensuite sur npmjs.com avec la double authentification : @kaayezi/phone
-#   d'abord, puis @kaayezi/mcp, qui en dépend à la même version. Ce travail ne
+#   ensuite sur npmjs.com avec la double authentification : kaayezi-phone
+#   d'abord, puis kaayezi-mcp, qui en dépend à la même version. Ce travail ne
 #   tourne que si la variable NPM_PUBLICATION vaut `automatique` : la toute
 #   première version se publie à la main (docs/PUBLICATION.md).
 # - Packagist : rien à faire ici, il lit l'étiquette par son crochet GitHub.
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: npm
-      url: https://www.npmjs.com/package/@kaayezi/phone
+      url: https://www.npmjs.com/package/kaayezi-phone
     permissions:
       contents: read
       id-token: write

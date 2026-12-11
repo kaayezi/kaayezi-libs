@@ -22,7 +22,7 @@ const folder = process.env.KAAYEZI_CONFORMITE;
 if (!folder) throw new Error("KAAYEZI_CONFORMITE : le dossier conformite/ du dépôt.");
 
 const require = createRequire(import.meta.url);
-const root = dirname(require.resolve("@kaayezi/mcp/package.json"));
+const root = dirname(require.resolve("kaayezi-mcp/package.json"));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const bin = join(root, pkg.bin["kaayezi-mcp"]);
 
@@ -35,9 +35,9 @@ test("la commande installée répond, comme npx la lance", () => {
   assert.equal(run.stdout.trim(), pkg.version);
 });
 
-test("le serveur dépend de @kaayezi/phone à la même version, et de rien d'autre", () => {
-  assert.deepEqual(pkg.dependencies, { "@kaayezi/phone": pkg.version });
-  const phone = JSON.parse(readFileSync(require.resolve("@kaayezi/phone/package.json"), "utf8"));
+test("le serveur dépend de kaayezi-phone à la même version, et de rien d'autre", () => {
+  assert.deepEqual(pkg.dependencies, { "kaayezi-phone": pkg.version });
+  const phone = JSON.parse(readFileSync(require.resolve("kaayezi-phone/package.json"), "utf8"));
   assert.equal(phone.version, pkg.version);
 });
 

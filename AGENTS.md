@@ -11,11 +11,11 @@ repository**.
 
 ### Le dépôt
 
-Trois paquets autonomes, la même réponse : `js/` (`@kaayezi/phone`,
+Trois paquets autonomes, la même réponse : `js/` (`kaayezi-phone`,
 TypeScript compilé en ESM), `php/` (`kaayezi/phone`, son `composer.json` est
 à la racine du dépôt), `python/` (`kaayezi-phone`). Et le serveur MCP,
-`mcp/` (`@kaayezi/mcp`, JavaScript tel quel, sans construction), posé sur
-`@kaayezi/phone` : il ne recode pas le moteur et en dépend à la même
+`mcp/` (`kaayezi-mcp`, JavaScript tel quel, sans construction), posé sur
+`kaayezi-phone` : il ne recode pas le moteur et en dépend à la même
 version exacte. Ils ne partagent que :
 
 - `conformite/` : les cas (saisie, réponse attendue) et les exports des pays
@@ -48,7 +48,7 @@ paquet npm (`npm pack`), ce que fait la CI.
    changent ensemble.
 3. **Aucun vrai numéro**, nulle part (tests, exemples, issues, journaux).
 4. **Aucune dépendance à l'exécution**, sauf celle du serveur MCP envers
-   `@kaayezi/phone` (même dépôt, même version). Aucune dépendance de
+   `kaayezi-phone` (même dépôt, même version). Aucune dépendance de
    développement sans l'accord des mainteneurs. Le serveur MCP n'écrit
    rien, ne journalise rien et n'appelle aucun réseau : un test le refuse.
 5. **Les noms publics et les codes sont en anglais**, stables, jamais
@@ -63,10 +63,10 @@ paquet npm (`npm pack`), ce que fait la CI.
 
 ### The repository
 
-Three standalone packages, the same answer: `js/` (`@kaayezi/phone`,
+Three standalone packages, the same answer: `js/` (`kaayezi-phone`,
 TypeScript compiled to ESM), `php/` (`kaayezi/phone`, its `composer.json` is
 at the repository root), `python/` (`kaayezi-phone`). And the MCP server, `mcp/`
-(`@kaayezi/mcp`, plain JavaScript, no build), built on `@kaayezi/phone`: it
+(`kaayezi-mcp`, plain JavaScript, no build), built on `kaayezi-phone`: it
 does not reimplement the engine and depends on it at the exact same
 version. They only share:
 
@@ -100,7 +100,7 @@ package (`npm pack`), which CI does.
    issue; the library follows, never the other way round. The three packages
    change together.
 3. **No real phone number**, anywhere (tests, examples, issues, logs).
-4. **No runtime dependency**, except the MCP server's on `@kaayezi/phone`
+4. **No runtime dependency**, except the MCP server's on `kaayezi-phone`
    (same repository, same version). No development dependency without the
    maintainers' approval. The MCP server writes nothing, logs nothing and
    calls no network: a test rejects it.

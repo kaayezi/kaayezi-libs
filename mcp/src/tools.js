@@ -255,7 +255,7 @@ const notice = (code) => ({ code, message: NOTICES[code] });
  * Les outils, liés aux données chargées.
  *
  * @param {import("./data.js").Data} data
- * @param {string} server Nom et version du serveur, par exemple « @kaayezi/mcp 0.1.0 ».
+ * @param {string} server Nom et version du serveur, par exemple « kaayezi-mcp 0.1.0 ».
  */
 export function createTools(data, server) {
   const source = () => ({

@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { embeddedVersions } from "@kaayezi/phone";
+import { embeddedVersions } from "kaayezi-phone";
 import { CATALOGUE, codesOf } from "../src/catalogue.js";
 import { TOOLS } from "../src/tools.js";
 import { LEGACY_VERSIONS, MODERN_VERSIONS } from "../src/server.js";
@@ -50,7 +50,7 @@ test("époque ancienne : initialize négocie la version, puis tools/list sans _m
   const init = await legacyOpen(client);
   assert.equal(init.result.protocolVersion, "2025-11-25");
   assert.deepEqual(init.result.capabilities, { tools: {}, resources: {} });
-  assert.equal(init.result.serverInfo.name, "@kaayezi/mcp");
+  assert.equal(init.result.serverInfo.name, "kaayezi-mcp");
   assert.match(init.result.instructions, /ported is null/);
 
   const list = await client.request("tools/list");
@@ -74,7 +74,7 @@ test("époque courante : server/discover et des résultats avec resultType, ttlM
   assert.equal(discover.result.resultType, "complete");
   assert.deepEqual(discover.result.supportedVersions, MODERN_VERSIONS);
   assert.deepEqual(discover.result.capabilities, { tools: {}, resources: {} });
-  assert.equal(discover.result._meta["io.modelcontextprotocol/serverInfo"].name, "@kaayezi/mcp");
+  assert.equal(discover.result._meta["io.modelcontextprotocol/serverInfo"].name, "kaayezi-mcp");
   assert.equal(typeof discover.result.ttlMs, "number");
   assert.equal(discover.result.cacheScope, "public");
 

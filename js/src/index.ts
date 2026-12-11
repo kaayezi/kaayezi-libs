@@ -1,5 +1,5 @@
 /**
- * @kaayezi/phone : le moteur de Kaayezi, hors ligne. Une saisie et des
+ * kaayezi-phone : le moteur de Kaayezi, hors ligne. Une saisie et des
  * versions publiées du référentiel entrent, la réponse de
  * `POST /v1/numbers/lookup` sort, avec les mêmes clés dans le même ordre.
  *

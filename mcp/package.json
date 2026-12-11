@@ -1,5 +1,5 @@
 {
-  "name": "@kaayezi/mcp",
+  "name": "kaayezi-mcp",
   "version": "0.1.0",
   "description": "MCP server for AI assistants and agents: look up phone numbers in the published Kaayezi referential, offline, with sourced confidence.",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@kaayezi/phone": "0.1.0"
+    "kaayezi-phone": "0.1.0"
   },
   "mcpName": "io.github.kaayezi/mcp",
   "keywords": [

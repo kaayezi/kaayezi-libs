@@ -1,7 +1,7 @@
 # Changelog
 
-Les paquets (`@kaayezi/phone`, `kaayezi/phone`, `kaayezi-phone` et le
-serveur MCP `@kaayezi/mcp`) partagent leur numéro de version. Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
+Les paquets (`kaayezi-phone` sur npm et PyPI, `kaayezi/phone` sur Packagist, et
+le serveur MCP `kaayezi-mcp`) partagent leur numéro de version. Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 versions : [SemVer](https://semver.org/lang/fr/). · The packages share
 their version number.
 
@@ -20,10 +20,10 @@ their version number.
   to load your own exports (format 1).
 - Un `llms.txt` dans chaque paquet pour les agents de code. · An `llms.txt`
   in each package for coding agents.
-- `@kaayezi/mcp`, le serveur MCP sur stdio (`npx -y @kaayezi/mcp`) : les
+- `kaayezi-mcp`, le serveur MCP sur stdio (`npx -y kaayezi-mcp`) : les
   outils `lookup_number`, `list_countries` et `explain_result`, la
   ressource `llms.txt`, les révisions 2026-07-28 et 2025-11-25 (et
-  précédentes) de MCP, aucune dépendance hors `@kaayezi/phone`. · The MCP
+  précédentes) de MCP, aucune dépendance hors `kaayezi-phone`. · The MCP
   server on stdio: three tools, its `llms.txt` as a resource, MCP
   revisions 2026-07-28 and 2025-11-25 (and earlier), no dependency but
-  `@kaayezi/phone`.
+  `kaayezi-phone`.

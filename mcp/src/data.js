@@ -1,17 +1,17 @@
 /**
- * Les données que sert le serveur : le moteur de @kaayezi/phone et, pays par
+ * Les données que sert le serveur : le moteur de kaayezi-phone et, pays par
  * pays, d'où vient la version chargée (libellé, date de publication,
  * empreinte, origine). Le moteur n'est pas recodé ici : seules les
  * métadonnées des exports se lisent.
  *
- * Par défaut : les versions embarquées dans @kaayezi/phone. Avec des
+ * Par défaut : les versions embarquées dans kaayezi-phone. Avec des
  * fichiers d'export (format 1), ces fichiers seulement, rien d'embarqué.
  */
 
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { Referential, embedded, embeddedVersions } from "@kaayezi/phone";
+import { Referential, embedded, embeddedVersions } from "kaayezi-phone";
 
 /**
  * @typedef {{ country: string, version: string, published_at: string | null, sha256: string, origin: string | null }} Loaded
@@ -20,7 +20,7 @@ import { Referential, embedded, embeddedVersions } from "@kaayezi/phone";
 
 /** Les versions embarquées dans le paquet installé. */
 export function embeddedData() {
-  // @kaayezi/phone n'embarque que des versions publiées (outils/embarquer.py) : leur origine est la publication.
+  // kaayezi-phone n'embarque que des versions publiées (outils/embarquer.py) : leur origine est la publication.
   const loaded = embeddedVersions().map(({ country, version, sha256, published_at }) =>
     ({ country, version, published_at: published_at ?? null, sha256, origin: "publication" }));
   return { engine: embedded(), loaded: sortByCountry(loaded), embedded: true };

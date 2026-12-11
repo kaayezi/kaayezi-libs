@@ -7,20 +7,20 @@
 
 **Le principe.** Un seul dépôt GitHub, trois registres, **une étiquette
 `vX.Y.Z` = une version de chaque paquet** : les trois bibliothèques et le
-serveur MCP `@kaayezi/mcp`, qui dépend de `@kaayezi/phone` à la même
+serveur MCP `kaayezi-mcp`, qui dépend de `kaayezi-phone` à la même
 version exacte. Aucun jeton n'est stocké nulle
 part :
 
 | Registre | Paquet | Comment il publie |
 |---|---|---|
 | PyPI | `kaayezi-phone` | Publication de confiance (OIDC) depuis `publication.yml`, après l'approbation d'un mainteneur dans l'environnement GitHub `pypi` |
-| npm | `@kaayezi/phone` | La **première** version à la main (npm l'exige : un paquet doit exister avant qu'on lui déclare un éditeur de confiance). Ensuite : `npm stage publish` depuis la CI (OIDC), approbation dans l'environnement `npm`, puis approbation finale sur npmjs.com avec la double authentification |
-| npm | `@kaayezi/mcp` | Comme `@kaayezi/phone`, juste après lui : la première version à la main (B8), ensuite par étapes depuis la CI. Il n'a rien à construire (JavaScript tel quel) |
+| npm | `kaayezi-phone` | La **première** version à la main (npm l'exige : un paquet doit exister avant qu'on lui déclare un éditeur de confiance). Ensuite : `npm stage publish` depuis la CI (OIDC), approbation dans l'environnement `npm`, puis approbation finale sur npmjs.com avec la double authentification |
+| npm | `kaayezi-mcp` | Comme `kaayezi-phone`, juste après lui : la première version à la main (B8), ensuite par étapes depuis la CI. Il n'a rien à construire (JavaScript tel quel) |
 | Annuaire MCP | `io.github.kaayezi/mcp` | Facultatif, après npm : une fiche (`mcp/server.json`) envoyée par `mcp-publisher` (B10). L'annuaire n'héberge que la fiche, jamais le paquet |
 | Packagist | `kaayezi/phone` | Lit l'étiquette git par son crochet GitHub : rien à lancer. `composer.json` est à la racine du dépôt ; `.gitattributes` ne laisse partir que le paquet PHP (`outils/verifier_paquet_php.py` le contrôle) |
 
 Les noms ci-dessous (`kaayezi`, `kaayezi-libs`, `publication.yml`, `npm`,
-`pypi`, `@kaayezi/mcp`, `io.github.kaayezi/mcp`) sont écrits dans le dépôt
+`pypi`, `kaayezi-mcp`, `io.github.kaayezi/mcp`) sont écrits dans le dépôt
 (`js/package.json`, `mcp/package.json` et son `mcpName`, `mcp/server.json`,
 `composer.json`, `python/pyproject.toml`, les flux). **Si l'un est pris** sur un service,
 s'arrêter : tout le dépôt doit changer avec lui.
@@ -102,17 +102,18 @@ La protection des branches, des étiquettes et la sécurité avancée
 attendent que le dépôt soit public (B3) : sur le plan gratuit, GitHub ne
 les applique qu'aux dépôts publics.
 
-### A4. npm : l'organisation
+### A4. npm : rien à créer
 
 Le compte et sa double authentification existent déjà (2026-12-02).
 
-1. npmjs.com, l'avatar du compte, **Add Organization**.
-2. **Name** : `kaayezi` (ce sera la portée `@kaayezi`). Choisir le plan
-   gratuit **Unlimited public packages**, puis **Create**.
-3. Page d'invitation : ne rien remplir, **Continue**.
-4. Dans l'organisation : onglet **Members**, **Enable 2FA Enforcement**.
-
-Rien d'autre : le paquet `@kaayezi/phone` naîtra à la première version (B8).
+Les deux paquets npm sont **sans portée** : `kaayezi-phone` et
+`kaayezi-mcp`. npm refuse l'organisation `kaayezi` (donc la portée
+`@kaayezi`) et son support ne répond pas ; Doumba Jean Calvain a choisi
+le 2026-12-11 de publier sans portée, sous le même nom que sur PyPI. Ce
+nom est définitif : le changer plus tard casserait chaque installation.
+Aucune organisation à créer : les deux paquets naîtront sous le compte de
+Doumba Jean Calvain à la première version (B8). Si npm refuse aussi ces
+noms à B8, s'arrêter là pour npm : PyPI et Packagist sont déjà sortis.
 
 ### A5. PyPI : le compte et l'éditeur de confiance
 
@@ -310,10 +311,10 @@ pas de provenance (publiée depuis un poste, pas depuis la CI) ; les suivantes l
 Dans un dossier jetable, hors de l'arbre de VS Code :
 
 ```bash
-npm install @kaayezi/phone && node -e 'import("@kaayezi/phone").then(m => console.log(m.embeddedVersions()))'
+npm install kaayezi-phone && node -e 'import("kaayezi-phone").then(m => console.log(m.embeddedVersions()))'
 composer require kaayezi/phone
 python3 -m venv v && v/bin/pip install kaayezi-phone && v/bin/python -c 'import kaayezi_phone as k; print(k.embedded_versions())'
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"essai","version":"0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_countries"}}' | npx -y @kaayezi/mcp
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"essai","version":"0"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_countries"}}' | npx -y kaayezi-mcp
 ```
 
 Chacun doit dire la même version du référentiel (pour le serveur MCP :
@@ -373,9 +374,9 @@ npm **périme** un éditeur de confiance qui n'a pas publié **dans les deux
 jours** de sa création : le déclarer le jour même où l'on étiquette la
 version suivante, pas avant.
 
-1. npmjs.com, paquet `@kaayezi/phone`, onglet **Settings**, section
+1. npmjs.com, paquet `kaayezi-phone`, onglet **Settings**, section
    **Trusted Publisher**, **Select your publisher** : **GitHub Actions**.
-   **Puis la même chose, champ pour champ, sur `@kaayezi/mcp`, le même
+   **Puis la même chose, champ pour champ, sur `kaayezi-mcp`, le même
    jour** : le travail `npm` met les deux en attente l'un après l'autre et
    échoue si l'un n'a pas son éditeur de confiance.
 
@@ -398,7 +399,7 @@ version suivante, pas avant.
 4. Poser l'étiquette (section D). Après l'approbation des environnements
    `pypi` et `npm`, la version attend sur npmjs.com : onglet **Staged
    Packages** de chaque paquet, **Approve**, code de double
-   authentification ; `@kaayezi/phone` d'abord, `@kaayezi/mcp` ensuite. (En
+   authentification ; `kaayezi-phone` d'abord, `kaayezi-mcp` ensuite. (En
    ligne de commande : `npm stage list`, puis `npm stage approve <id>`.)
 
 ---
@@ -441,8 +442,8 @@ publication, donc une nouvelle version corrective.
 
 - **Une version fautive est sortie** : ne rien supprimer, publier la
   suivante. Puis la marquer : npm,
-  `npm deprecate @kaayezi/phone@X.Y.Z "Utiliser X.Y.Z+1"` (et de même
-  `@kaayezi/mcp`) ; l'annuaire MCP, `mcp-publisher status` ; PyPI, page du
+  `npm deprecate kaayezi-phone@X.Y.Z "Utiliser X.Y.Z+1"` (et de même
+  `kaayezi-mcp`) ; l'annuaire MCP, `mcp-publisher status` ; PyPI, page du
   projet, **Manage**, **Releases**, **Options**, **Yank** ; Packagist n'a
   pas de retrait : la version suivante suffit.
 - **La CI casse après l'étiquette** : rien ne part vers npm ni PyPI, mais

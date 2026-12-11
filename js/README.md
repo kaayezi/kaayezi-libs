@@ -1,4 +1,4 @@
-# @kaayezi/phone
+# kaayezi-phone
 
 [Français](#français) · [English](#english)
 
@@ -13,11 +13,11 @@ ESM avec ses types, aucune dépendance. Node 18 ou plus, navigateurs et
 empaqueteurs.
 
 ```bash
-npm install @kaayezi/phone
+npm install kaayezi-phone
 ```
 
 ```ts
-import { lookup, embeddedVersions } from "@kaayezi/phone";
+import { lookup, embeddedVersions } from "kaayezi-phone";
 
 embeddedVersions(); // les pays embarqués et leur version du référentiel
 
@@ -56,7 +56,7 @@ paquet ; tenez-le à jour (Dependabot, Renovate). Pour des données plus
 fraîches que votre version, chargez un export publié (format 1) :
 
 ```ts
-import { Referential } from "@kaayezi/phone";
+import { Referential } from "kaayezi-phone";
 
 const referential = new Referential([texteJsonDeLExport]); // un export par pays, texte ou objet
 referential.lookup(saisie, "CM");
@@ -80,11 +80,11 @@ referential. No network call, no API key, no account.
 ESM with types, no dependency. Node 18+, browsers and bundlers.
 
 ```bash
-npm install @kaayezi/phone
+npm install kaayezi-phone
 ```
 
 ```ts
-import { lookup, embeddedVersions } from "@kaayezi/phone";
+import { lookup, embeddedVersions } from "kaayezi-phone";
 
 embeddedVersions(); // the embedded countries and their referential version
 
@@ -122,7 +122,7 @@ it up to date (Dependabot, Renovate). For data fresher than your version,
 load a published export (format 1):
 
 ```ts
-import { Referential } from "@kaayezi/phone";
+import { Referential } from "kaayezi-phone";
 
 const referential = new Referential([exportJsonText]); // one export per country, text or object
 referential.lookup(input, "CM");

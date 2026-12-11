@@ -14,7 +14,7 @@ body:
     id: paquet
     attributes:
       label: "Paquet · Package"
-      options: ["@kaayezi/phone (npm)", "kaayezi/phone (Packagist)", "kaayezi-phone (PyPI)"]
+      options: ["kaayezi-phone (npm)", "kaayezi/phone (Packagist)", "kaayezi-phone (PyPI)"]
     validations:
       required: true
   - type: input

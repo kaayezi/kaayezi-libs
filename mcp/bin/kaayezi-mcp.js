@@ -2,8 +2,8 @@
 /**
  * kaayezi-mcp : le serveur MCP de Kaayezi sur stdio.
  *
- *   npx -y @kaayezi/mcp                    # les versions embarquées dans @kaayezi/phone
- *   npx -y @kaayezi/mcp --exports <chemin> # des exports publiés (format 1) : un fichier ou un dossier, répétable
+ *   npx -y kaayezi-mcp                    # les versions embarquées dans kaayezi-phone
+ *   npx -y kaayezi-mcp --exports <chemin> # des exports publiés (format 1) : un fichier ou un dossier, répétable
  *
  * Aucune clé, aucun compte, aucun appel réseau. La sortie d'erreur ne sert
  * qu'avant le service (option inconnue, export invalide) et ne cite aucune
@@ -21,11 +21,11 @@ const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
 const USAGE = `${pkg.name} ${pkg.version}: the Kaayezi MCP server, on stdio.
 
 Usage:
-  kaayezi-mcp                      serve the referential versions embedded in @kaayezi/phone
+  kaayezi-mcp                      serve the referential versions embedded in kaayezi-phone
   kaayezi-mcp --exports <path>     serve published exports (format 1) instead: a file or a folder of *.json, repeatable
   kaayezi-mcp --version | --help
 
-Configure it in an MCP client as the command "npx" with the arguments ["-y", "@kaayezi/mcp"].
+Configure it in an MCP client as the command "npx" with the arguments ["-y", "kaayezi-mcp"].
 `;
 
 const args = process.argv.slice(2);

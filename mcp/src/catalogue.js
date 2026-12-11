@@ -1,7 +1,7 @@
 /**
  * Ce que veut dire chaque code d'une réponse : le contenu de l'outil
  * `explain_result`. Les mêmes sens que les tables du `llms.txt` de
- * @kaayezi/phone ; un test vérifie que chaque code du moteur est ici.
+ * kaayezi-phone ; un test vérifie que chaque code du moteur est ici.
  *
  * Aucun pays dans ce fichier : il décrit les codes, jamais une donnée.
  */

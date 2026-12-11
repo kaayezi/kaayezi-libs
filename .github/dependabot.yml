@@ -1,7 +1,7 @@
 # Tenir à jour les outils de la CI, jamais d'office : chaque mise à jour est
 # une demande de fusion, relue comme une autre. Les paquets n'ont aucune
 # dépendance à l'exécution, sauf le serveur MCP (mcp/) qui ne dépend que de
-# @kaayezi/phone à sa propre version : outils/version.py le tient, pas Dependabot.
+# kaayezi-phone à sa propre version : outils/version.py le tient, pas Dependabot.
 version: 2
 updates:
   - package-ecosystem: github-actions

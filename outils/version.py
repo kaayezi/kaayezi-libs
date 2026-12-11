@@ -8,7 +8,7 @@
 
 Le paquet PHP n'a pas de version dans composer.json : Packagist la lit dans
 l'étiquette git (`v0.1.1`) de ce dépôt (docs/PUBLICATION.md). Le serveur
-MCP (`@kaayezi/mcp`) dépend de `@kaayezi/phone` à la même version exacte, et
+MCP (`kaayezi-mcp`) dépend de `kaayezi-phone` à la même version exacte, et
 sa fiche d'annuaire (mcp/server.json) la répète deux fois.
 """
 
@@ -36,7 +36,7 @@ def lire() -> tuple[str, str]:
     trouve = LIGNE_PY.search(PYPROJECT.read_text(encoding="utf-8"))
     mcp = json.loads(MCP_JSON.read_text(encoding="utf-8"))
     fiche = json.loads(MCP_SERVER.read_text(encoding="utf-8"))
-    suit = {mcp["version"], mcp["dependencies"]["@kaayezi/phone"], fiche["version"], fiche["packages"][0]["version"]} == {js}
+    suit = {mcp["version"], mcp["dependencies"]["kaayezi-phone"], fiche["version"], fiche["packages"][0]["version"]} == {js}
     return (js if suit else "?"), trouve.group(1) if trouve else "?"
 
 
@@ -90,7 +90,7 @@ def main() -> int:
     PYPROJECT.write_text(LIGNE_PY.sub(f'version = "{nouvelle}"', texte, count=1), encoding="utf-8")
     texte = MCP_JSON.read_text(encoding="utf-8")
     texte = re.sub(r'^(  "version": )"[^"]+"', rf'\g<1>"{nouvelle}"', texte, count=1, flags=re.M)
-    MCP_JSON.write_text(re.sub(r'^(    "@kaayezi/phone": )"[^"]+"', rf'\g<1>"{nouvelle}"', texte, count=1, flags=re.M),
+    MCP_JSON.write_text(re.sub(r'^(    "kaayezi-phone": )"[^"]+"', rf'\g<1>"{nouvelle}"', texte, count=1, flags=re.M),
                         encoding="utf-8")
     texte = MCP_SERVER.read_text(encoding="utf-8")
     MCP_SERVER.write_text(re.sub(r'^(\s*"version": )"[^"]+"', rf'\g<1>"{nouvelle}"', texte, flags=re.M), encoding="utf-8")

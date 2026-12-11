@@ -1,4 +1,4 @@
-# @kaayezi/mcp
+# kaayezi-mcp
 
 > Le serveur MCP de Kaayezi : les assistants et les agents d'IA consultent
 > le référentiel publié des numéros de téléphone au lieu de répondre de
@@ -16,14 +16,14 @@ as the resource `kaayezi://mcp/llms.txt`.
 ## Run
 
 ```bash
-npx -y @kaayezi/mcp
+npx -y kaayezi-mcp
 ```
 
-In an MCP client: command `npx`, arguments `["-y", "@kaayezi/mcp"]`, no
+In an MCP client: command `npx`, arguments `["-y", "kaayezi-mcp"]`, no
 environment variable. Claude Code:
 
 ```bash
-claude mcp add --transport stdio kaayezi -- npx -y @kaayezi/mcp
+claude mcp add --transport stdio kaayezi -- npx -y kaayezi-mcp
 ```
 
 Options: `--exports <path>` serves published exports (format 1, a file or a
@@ -186,7 +186,7 @@ Every key, always, in this order; `null` when unknown.
 
 ## Data and privacy · Données et vie privée
 
-- The referential is the one embedded in `@kaayezi/phone` at the same
+- The referential is the one embedded in `kaayezi-phone` at the same
   version: a new referential publication yields a new release of both
   packages. `list_countries` says which versions are loaded and when they
   were published. The server never reads a draft.

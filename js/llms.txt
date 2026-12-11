@@ -1,4 +1,4 @@
-# @kaayezi/phone
+# kaayezi-phone
 
 > Valider, normaliser et classer un numéro de téléphone hors ligne : type,
 > opérateur, rail Mobile Money, confiance de la plage. · Validate, normalize
@@ -7,19 +7,19 @@
 > browsers and bundlers. No network call, no API key, no account.
 
 Ce fichier est écrit pour les agents de code ; il est livré dans le paquet
-(`node_modules/@kaayezi/phone/llms.txt`). · This file is written for coding
+(`node_modules/kaayezi-phone/llms.txt`). · This file is written for coding
 agents; it ships inside the package.
 
 ## Install
 
 ```bash
-npm install @kaayezi/phone
+npm install kaayezi-phone
 ```
 
 ## Use
 
 ```ts
-import { lookup, embeddedVersions } from "@kaayezi/phone";
+import { lookup, embeddedVersions } from "kaayezi-phone";
 
 // Countries embedded in the installed version, and their referential version.
 embeddedVersions(); // [{ country: "CM", version: "CM 2026.12.1", sha256: "…", published_at: "…" }]
@@ -45,7 +45,7 @@ if (answer.valid) {
 Fresher data than the installed release, or your own export (format 1):
 
 ```ts
-import { Referential } from "@kaayezi/phone";
+import { Referential } from "kaayezi-phone";
 import { readFileSync } from "node:fs";
 
 const referential = new Referential([readFileSync("CM.json", "utf8")]); // text or parsed objects, one per country

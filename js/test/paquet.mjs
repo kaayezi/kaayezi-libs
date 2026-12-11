@@ -2,7 +2,7 @@
  * Le paquet tel qu'il sera publié, essayé comme un utilisateur l'essaie :
  * la CI le construit (`npm pack`), l'installe dans un projet vide, y copie
  * ce fichier et le lance sur chaque version de Node promise par `engines`.
- * Il importe `@kaayezi/phone` par son nom, donc par `exports` et `dist/`,
+ * Il importe `kaayezi-phone` par son nom, donc par `exports` et `dist/`,
  * jamais par les sources.
  *
  *   KAAYEZI_CONFORMITE=<dossier conformite> node --test paquet.mjs
@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { InvalidExportError, Referential, embedded, embeddedVersions, lookup } from "@kaayezi/phone";
+import { InvalidExportError, Referential, embedded, embeddedVersions, lookup } from "kaayezi-phone";
 
 const folder = process.env.KAAYEZI_CONFORMITE;
 if (!folder) throw new Error("KAAYEZI_CONFORMITE : le dossier conformite/ du dépôt.");
@@ -50,7 +50,7 @@ test("l'API publique est complète", () => {
 });
 
 test("le paquet porte ses types, ses données, sa doc pour les agents et ses licences", () => {
-  const root = dirname(createRequire(import.meta.url).resolve("@kaayezi/phone/package.json"));
+  const root = dirname(createRequire(import.meta.url).resolve("kaayezi-phone/package.json"));
   for (const file of ["dist/index.js", "dist/index.d.ts", "donnees/index.js", "donnees/index.d.ts",
     "donnees/LICENSE", "llms.txt", "README.md", "LICENSE"]) {
     assert.ok(existsSync(join(root, file)), file);

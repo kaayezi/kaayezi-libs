@@ -1,5 +1,5 @@
 /**
- * Les tests de @kaayezi/phone, avec le seul exécuteur de Node (`node --test`) :
+ * Les tests de kaayezi-phone, avec le seul exécuteur de Node (`node --test`) :
  * chaque cas de conformite/cas/*.json, l'ordre des clés, la neutralité du code
  * et les données embarquées.
  *

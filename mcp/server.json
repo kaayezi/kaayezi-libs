@@ -10,7 +10,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "@kaayezi/mcp",
+      "identifier": "kaayezi-mcp",
       "version": "0.1.0",
       "transport": {
         "type": "stdio"

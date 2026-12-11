@@ -1,5 +1,5 @@
 {
-  "name": "@kaayezi/phone",
+  "name": "kaayezi-phone",
   "version": "0.1.0",
   "description": "Validate, normalize and classify phone numbers offline (operator, Mobile Money rail), from the Kaayezi open referential.",
   "license": "MIT",

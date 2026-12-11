@@ -1,4 +1,4 @@
-# @kaayezi/mcp
+# kaayezi-mcp
 
 [Français](#français) · [English](#english)
 
@@ -12,11 +12,11 @@ référentiel qui a répondu (`referential_version`).
 
 Gratuit, sans clé, sans compte, **sans appel réseau** : le serveur tourne
 sur le poste, sur stdio, et sert les versions publiées embarquées dans
-[`@kaayezi/phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), sa seule dépendance, à la même
+[`kaayezi-phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), sa seule dépendance, à la même
 version. Node 18 ou plus.
 
 ```bash
-npx -y @kaayezi/mcp
+npx -y kaayezi-mcp
 ```
 
 ### Les outils
@@ -43,13 +43,13 @@ publication du référentiel, par une nouvelle version du paquet.
 ### Configurer un client MCP
 
 Partout la même commande : `npx` avec les arguments `-y` et
-`@kaayezi/mcp`, sans variable d'environnement. Relevé le 2026-12-02 dans la
+`kaayezi-mcp`, sans variable d'environnement. Relevé le 2026-12-02 dans la
 documentation de chaque client.
 
 **Claude Code** ([doc](https://code.claude.com/docs/en/mcp)) :
 
 ```bash
-claude mcp add --transport stdio kaayezi -- npx -y @kaayezi/mcp
+claude mcp add --transport stdio kaayezi -- npx -y kaayezi-mcp
 ```
 
 `--scope project` l'écrit dans le `.mcp.json` du projet, à partager ;
@@ -64,7 +64,7 @@ Linux : `~/.config/Claude/`) :
 ```json
 {
   "mcpServers": {
-    "kaayezi": { "command": "npx", "args": ["-y", "@kaayezi/mcp"] }
+    "kaayezi": { "command": "npx", "args": ["-y", "kaayezi-mcp"] }
   }
 }
 ```
@@ -77,7 +77,7 @@ un `.mcp.json` à la racine de l'espace de travail.
 ```json
 {
   "mcpServers": {
-    "kaayezi": { "type": "stdio", "command": "npx", "args": ["-y", "@kaayezi/mcp"] }
+    "kaayezi": { "type": "stdio", "command": "npx", "args": ["-y", "kaayezi-mcp"] }
   }
 }
 ```
@@ -89,7 +89,7 @@ même page.
 dans le fichier que leur documentation indique. Non vérifié ici : la
 documentation de Cursor redirigeait hors de son domaine le 2026-12-02.
 
-**Une version précise** (`@kaayezi/mcp@0.1.0`) fige aussi le référentiel :
+**Une version précise** (`kaayezi-mcp@0.1.0`) fige aussi le référentiel :
 `list_countries` dit sa date. Sans version, `npx` prend la dernière.
 
 ### Le protocole
@@ -130,10 +130,10 @@ publiés déjà téléchargés (format 1, un fichier ou un dossier).
 node --import ./test/resoudre.mjs --test test/*.test.mjs   # Node 22.18 ou plus
 ```
 
-`test/resoudre.mjs` fait pointer `@kaayezi/phone` vers les sources voisines
+`test/resoudre.mjs` fait pointer `kaayezi-phone` vers les sources voisines
 (`../js/src`) : rien à installer. Les cas de `../conformite` sont rejoués à
 travers un vrai processus stdio, dans les deux époques. La CI essaie aussi
-le paquet installé avec `@kaayezi/phone`, sur Node 18 à 24.
+le paquet installé avec `kaayezi-phone`, sur Node 18 à 24.
 
 ### Licences
 
@@ -151,11 +151,11 @@ operator comes from (`basis`) and the referential version that answered
 
 Free, no key, no account, **no network call**: the server runs locally, on
 stdio, and serves the published versions embedded in
-[`@kaayezi/phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), its only dependency, at the same
+[`kaayezi-phone`](https://github.com/kaayezi/kaayezi-libs/tree/main/js), its only dependency, at the same
 version. Node 18+.
 
 ```bash
-npx -y @kaayezi/mcp
+npx -y kaayezi-mcp
 ```
 
 ### Tools
@@ -181,13 +181,13 @@ referential publication, in a new release of the package.
 ### Configure an MCP client
 
 The same command everywhere: `npx` with the arguments `-y` and
-`@kaayezi/mcp`, no environment variable. Checked on 2026-12-02 in each
+`kaayezi-mcp`, no environment variable. Checked on 2026-12-02 in each
 client's documentation.
 
 **Claude Code** ([docs](https://code.claude.com/docs/en/mcp)):
 
 ```bash
-claude mcp add --transport stdio kaayezi -- npx -y @kaayezi/mcp
+claude mcp add --transport stdio kaayezi -- npx -y kaayezi-mcp
 ```
 
 `--scope project` writes it to the project's shared `.mcp.json`;
@@ -201,7 +201,7 @@ Windows: `%APPDATA%\Claude\`, Linux: `~/.config/Claude/`):
 ```json
 {
   "mcpServers": {
-    "kaayezi": { "command": "npx", "args": ["-y", "@kaayezi/mcp"] }
+    "kaayezi": { "command": "npx", "args": ["-y", "kaayezi-mcp"] }
   }
 }
 ```
@@ -214,7 +214,7 @@ a `.mcp.json` at the workspace root.
 ```json
 {
   "mcpServers": {
-    "kaayezi": { "type": "stdio", "command": "npx", "args": ["-y", "@kaayezi/mcp"] }
+    "kaayezi": { "type": "stdio", "command": "npx", "args": ["-y", "kaayezi-mcp"] }
   }
 }
 ```
@@ -226,7 +226,7 @@ same page.
 the file their documentation names. Not checked here: Cursor's
 documentation redirected outside its domain on 2026-12-02.
 
-**An exact version** (`@kaayezi/mcp@0.1.0`) also freezes the referential:
+**An exact version** (`kaayezi-mcp@0.1.0`) also freezes the referential:
 `list_countries` gives its date. Without a version, `npx` takes the latest.
 
 ### Protocol
@@ -267,10 +267,10 @@ file or a folder).
 node --import ./test/resoudre.mjs --test test/*.test.mjs   # Node 22.18+
 ```
 
-`test/resoudre.mjs` points `@kaayezi/phone` at the neighbouring sources
+`test/resoudre.mjs` points `kaayezi-phone` at the neighbouring sources
 (`../js/src`): nothing to install. The cases of `../conformite` are replayed
 through a real stdio process, in both eras. CI also tries the package
-installed with `@kaayezi/phone`, on Node 18 to 24.
+installed with `kaayezi-phone`, on Node 18 to 24.
 
 ### Licenses
 

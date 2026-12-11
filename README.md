@@ -11,7 +11,7 @@ compte : le référentiel est dans le paquet.
 
 | Langage | Installer | Documentation |
 |---|---|---|
-| JavaScript, TypeScript (Node 18 ou plus, navigateurs) | `npm install @kaayezi/phone` | [`js/`](js/README.md) |
+| JavaScript, TypeScript (Node 18 ou plus, navigateurs) | `npm install kaayezi-phone` | [`js/`](js/README.md) |
 | PHP 8.1 ou plus | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9 ou plus | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 
@@ -23,9 +23,9 @@ les trois rendent la même réponse, celle de l'API Kaayezi
 (`POST /v1/numbers/lookup`).
 
 **Pour les assistants et les agents d'IA** : le serveur MCP
-[`@kaayezi/mcp`](mcp/README.md) leur fait consulter le référentiel au lieu
-de répondre de mémoire (`npx -y @kaayezi/mcp`, stdio, sans clé ni compte,
-posé sur `@kaayezi/phone`).
+[`kaayezi-mcp`](mcp/README.md) leur fait consulter le référentiel au lieu
+de répondre de mémoire (`npx -y kaayezi-mcp`, stdio, sans clé ni compte,
+posé sur `kaayezi-phone`).
 
 **Pour les agents de code** : chaque paquet livre un `llms.txt`, la
 référence complète de son API, de ses codes et de ses règles d'usage
@@ -66,7 +66,7 @@ the package.
 
 | Language | Install | Documentation |
 |---|---|---|
-| JavaScript, TypeScript (Node 18+, browsers) | `npm install @kaayezi/phone` | [`js/`](js/README.md) |
+| JavaScript, TypeScript (Node 18+, browsers) | `npm install kaayezi-phone` | [`js/`](js/README.md) |
 | PHP 8.1+ | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9+ | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 
@@ -77,9 +77,9 @@ the same input, all three return the same answer, the one of the Kaayezi API
 (`POST /v1/numbers/lookup`).
 
 **For AI assistants and agents**: the MCP server
-[`@kaayezi/mcp`](mcp/README.md) lets them look the referential up instead of
-answering from memory (`npx -y @kaayezi/mcp`, stdio, no key, no account,
-built on `@kaayezi/phone`).
+[`kaayezi-mcp`](mcp/README.md) lets them look the referential up instead of
+answering from memory (`npx -y kaayezi-mcp`, stdio, no key, no account,
+built on `kaayezi-phone`).
 
 **For coding agents**: each package ships an `llms.txt`, the complete
 reference of its API, codes and usage rules ([`llms.txt`](llms.txt) indexes
