@@ -7,7 +7,7 @@ their version number.
 
 ## [Non publié · Unreleased]
 
-## [0.1.0] · non publiée · unreleased
+## [0.1.0] · 2026-12-16
 
 ### Ajouté · Added
 
