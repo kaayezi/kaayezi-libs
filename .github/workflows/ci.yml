@@ -61,16 +61,33 @@ jobs:
           done
           exit "$manque"
       - name: Les données et la conformité ne viennent que des mainteneurs
-        if: ${{ !contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association) }}
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTEUR: ${{ github.event.pull_request.user.login }}
+          DEPOT: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          touches=$(git diff --name-only "$BASE...$HEAD" | grep -E '^(donnees|conformite)/|/donnees/' || true)
-          if [ -n "$touches" ]; then
+          # author_association ne vaut MEMBER que pour une appartenance publique
+          # à l'organisation : on lit plutôt le droit de l'auteur sur le dépôt.
+          droit=$(gh api "repos/$DEPOT/collaborators/$AUTEUR/permission" --jq .permission 2>/dev/null || echo none)
+          echo "Droit de $AUTEUR sur le dépôt : $droit"
+          case "$droit" in
+            admin|maintain|write) echo "Mainteneur : données et conformité permises."; exit 0 ;;
+          esac
+          sources=$(git diff --name-only "$BASE...$HEAD" | grep -E '^(donnees|conformite)/' || true)
+          if [ -n "$sources" ]; then
             echo "::error::Les données se corrigent par un signalement à Kaayezi, jamais par demande de fusion (CONTRIBUTING, section 5) :"
-            echo "$touches"
+            echo "$sources"
             exit 1
+          fi
+          # Une nouvelle bibliothèque reçoit sa copie de donnees/ (CONTRIBUTING,
+          # section 4) : permise tant qu'elle reste identique à la source.
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '/donnees/'; then
+            python3 outils/embarquer.py --verifier || {
+              echo "::error::Une copie embarquée diffère de donnees/ : python3 outils/embarquer.py, jamais à la main (CONTRIBUTING, section 5)."
+              exit 1
+            }
           fi
 
   php:
