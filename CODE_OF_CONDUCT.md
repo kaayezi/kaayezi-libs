@@ -21,9 +21,8 @@ qu'on cesse.
 **Où cela s'applique** : les issues, les demandes de fusion, les revues, les
 discussions et tout espace qui parle au nom du projet.
 
-**Signaler** : écrivez aux mainteneurs à l'adresse de contact du projet
-(elle sera indiquée ici avant l'ouverture publique du dépôt). Le signalement
-reste confidentiel. Les mainteneurs peuvent retirer un contenu, avertir,
+**Signaler** : écrivez aux mainteneurs à l'adresse de contact du projet,
+<calvinopro007@gmail.com>. Le signalement reste confidentiel. Les mainteneurs peuvent retirer un contenu, avertir,
 suspendre ou exclure, selon la gravité, et répondent à qui a signalé.
 
 ## English
@@ -44,7 +43,6 @@ included**; insisting with someone who asked you to stop.
 **Where it applies**: issues, pull requests, reviews, discussions and any
 space that speaks for the project.
 
-**Reporting**: write to the maintainers at the project contact address (it
-will be given here before the repository opens to the public). Reports stay
-confidential. Maintainers may remove content, warn, suspend or ban,
+**Reporting**: write to the maintainers at the project contact address,
+<calvinopro007@gmail.com>. Reports stay confidential. Maintainers may remove content, warn, suspend or ban,
 depending on severity, and answer whoever reported.

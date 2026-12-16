@@ -441,8 +441,9 @@ publication, donc une nouvelle version corrective.
 
 ## Partie E · Avant de rendre le dépôt public
 
-- [ ] L'adresse de contact est écrite dans `CODE_OF_CONDUCT.md` : une boîte
-      propre à Kaayezi, créée par Doumba Jean Calvain (choix du 2026-12-16).
+- [x] L'adresse de contact est écrite dans `CODE_OF_CONDUCT.md` :
+      l'adresse personnelle de Doumba Jean Calvain, en attendant une boîte
+      propre à Kaayezi (choix du 2026-12-16).
 - [x] La licence des données : `donnees/LICENSE` donne l'adresse du texte
       officiel de CC BY 4.0, ce que la licence elle-même accepte (section
       3(a)(1)(C) : « the text of, or the URI or hyperlink to »). Recopier le
