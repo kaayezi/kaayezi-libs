@@ -163,6 +163,10 @@ tourné** : un rouge au premier passage se corrige avant tout le reste.
 
 ## Partie B · La première version, 0.1.0 (la préversion)
 
+**Faite le 2026-12-16** : étiquette `v0.1.0` sur `534099f`, Packagist,
+PyPI (publication de confiance) et npm (à la main), vérifiés tous les
+quatre (B9). Les étapes ci-dessous restent comme mémoire.
+
 **On ne publie pas un paquet sans données.** Décision de Doumba Jean
 Calvain, le 2026-12-11 : pour que les bibliothèques servent avant la
 première publication de CM, la 0.1.0 part en **préversion** avec la
@@ -320,6 +324,20 @@ npm publish ./kaayezi-mcp-0.1.0.tgz --access public
 
 npm demande le code de double authentification à chaque publication. Cette version-là n'aura
 pas de provenance (publiée depuis un poste, pas depuis la CI) ; les suivantes l'auront.
+
+Ce que npm 11 a fait le 2026-12-16, à savoir pour la prochaine fois :
+
+- chaque `npm publish` ouvre une page de confirmation sur npmjs.com (Entrée
+  dans le terminal), puis dit « being processed » : la version passe d'abord
+  par une **étape**, et le registre ne montre qu'un paquet vide,
+  `0.0.0-stage`, marqué `latest`, pendant quelques minutes ;
+- relancer `npm publish` pendant ce temps rend **409** (« Cannot publish
+  over previously staged version ») : ce n'est pas un échec, l'envoi est
+  déjà parti ; ne rien relancer, attendre le courriel « A new version of
+  the package … was published » ;
+- un poste qui a lu le registre pendant l'attente garde `0.0.0-stage` en
+  cache : vérifier avec `npm view <paquet> dist-tags --prefer-online` et
+  installer avec `--prefer-online`.
 
 ### B9. Vérifier les quatre
 
