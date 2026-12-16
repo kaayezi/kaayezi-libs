@@ -1,11 +1,32 @@
 # Changelog
 
-Les paquets (`kaayezi-phone` sur npm et PyPI, `kaayezi/phone` sur Packagist, et
-le serveur MCP `kaayezi-mcp`) partagent leur numéro de version. Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
+Les paquets (`kaayezi-phone` sur npm, PyPI et crates.io, `kaayezi/phone` sur
+Packagist, le module Go `github.com/kaayezi/kaayezi-libs/go`, et le serveur
+MCP `kaayezi-mcp`) partagent leur numéro de version. Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 versions : [SemVer](https://semver.org/lang/fr/). · The packages share
 their version number.
 
 ## [Non publié · Unreleased]
+
+### Ajouté · Added
+
+- La bibliothèque Rust, la caisse `kaayezi-phone` (Rust 1.70 ou plus, sans
+  dépendance, sans `unsafe`) : `lookup`, `Referential`, `embedded_versions`,
+  la réponse typée (`LookupResult`, codes en énumérations) et
+  `LookupResult::to_json()` aux clés de l'API. · The Rust library, the
+  `kaayezi-phone` crate (Rust 1.70+, no dependency, no `unsafe`).
+- La bibliothèque Go, le module `github.com/kaayezi/kaayezi-libs/go`, paquet
+  `phone` (Go 1.21 ou plus, bibliothèque standard seulement) : `Lookup`,
+  `New`, `FromFiles`, `EmbeddedVersions`, et `json.Marshal` de la réponse aux
+  clés de l'API. · The Go library, module
+  `github.com/kaayezi/kaayezi-libs/go`, package `phone` (Go 1.21+, standard
+  library only).
+- Toutes deux rejouent les jeux de conformité et embarquent la même graine
+  `CM 2026.11.0` que les autres paquets. Typées, elles refusent un export
+  dont le `momo_rail` n'est ni une chaîne ni null, que les trois autres
+  recopient tel quel. · Both replay the conformance sets and embed the same
+  seed; being typed, they refuse an export whose `momo_rail` is neither a
+  string nor null.
 
 ## [0.1.0] · 2026-12-16
 

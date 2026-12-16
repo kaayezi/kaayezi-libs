@@ -35,7 +35,7 @@ Une demande de fusion est examinée quand ceci est vert :
 sh outils/tout_tester.sh
 ```
 
-Les suites (les trois bibliothèques et le serveur MCP) rejouent **tous** les cas de [`conformite/`](conformite/).
+Les suites (les cinq bibliothèques et le serveur MCP) rejouent **tous** les cas de [`conformite/`](conformite/).
 Un cas qui échoue est un bogue de la bibliothèque, jamais un cas à
 assouplir. Ce dossier est une **copie** : la source fait foi chez les
 mainteneurs, et une demande de fusion qui le modifie est refusée. Un cas
@@ -63,18 +63,18 @@ manquant se propose dans une issue, avec un numéro fabriqué.
 
 Elle est **acceptée dès qu'elle réussit les cas**. Ce qu'on attend :
 
-1. un dossier à son nom (`go/`, `ruby/`, `dart/`...) ;
-2. le moteur recopié depuis l'une des trois bibliothèques, sans dépendance
+1. un dossier à son nom (`ruby/`, `dart/`, `swift/`...) ;
+2. le moteur recopié depuis l'une des cinq bibliothèques, sans dépendance
    à l'exécution ;
 3. des tests, avec l'outil standard du langage, qui rejouent tous les
    fichiers de `conformite/cas/`, vérifient l'ordre des clés de la réponse,
-   la neutralité du code (la même expression que les trois autres) et le
+   la neutralité du code (la même expression que les autres) et le
    chargement des données embarquées ;
 4. une ligne dans `outils/tout_tester.sh`, dans le copieur
    `outils/embarquer.py`, dans `outils/verifier_docs.py` et dans la CI
    (`.github/workflows/ci.yml`) ;
 5. un README en français et en anglais, et un `llms.txt` livré avec le
-   paquet, sur le modèle des trois autres.
+   paquet, sur le modèle des autres.
 
 La publication dans un registre se fait au nom de l'organisation, par les
 mainteneurs.
@@ -135,7 +135,7 @@ A pull request is reviewed once this is green:
 sh outils/tout_tester.sh
 ```
 
-The suites (the three libraries and the MCP server) replay **every** case of [`conformite/`](conformite/). A
+The suites (the five libraries and the MCP server) replay **every** case of [`conformite/`](conformite/). A
 failing case is a library bug, never a case to relax. This folder is a
 **copy**: the source of truth lives with the maintainers, and a pull request
 that edits it is refused. Propose a missing case in an issue, with a
@@ -161,17 +161,17 @@ fabricated number.
 
 It is **accepted as soon as it passes the cases**. What we expect:
 
-1. a folder named after it (`go/`, `ruby/`, `dart/`...);
-2. the engine ported from one of the three libraries, with no runtime
+1. a folder named after it (`ruby/`, `dart/`, `swift/`...);
+2. the engine ported from one of the five libraries, with no runtime
    dependency;
 3. tests, with the language's standard tool, that replay every file of
    `conformite/cas/`, check the key order of the answer, the neutrality of
-   the code (the same expression as the other three) and the loading of the
+   the code (the same expression as the others) and the loading of the
    embedded data;
 4. a line in `outils/tout_tester.sh`, in the copier `outils/embarquer.py`, in
    `outils/verifier_docs.py` and in CI (`.github/workflows/ci.yml`);
 5. a README in French and English, and an `llms.txt` shipped with the
-   package, modeled on the other three.
+   package, modeled on the others.
 
 Publishing to a registry is done under the organization, by the
 maintainers.

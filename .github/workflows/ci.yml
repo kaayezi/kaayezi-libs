@@ -229,6 +229,92 @@ jobs:
           npm install --no-audit --no-fund "$RUNNER_TEMP"/paquets/*.tgz
           node --test paquet.mjs
 
+  rust:
+    name: Rust ${{ matrix.rust }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.70 : la version minimale promise (rust-version de Cargo.toml).
+        rust: ["1.70", "stable"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: La chaîne d'outils, par le rustup déjà installé sur la machine
+        run: rustup toolchain install "${{ matrix.rust }}" --profile minimal --no-self-update
+      - run: cargo +${{ matrix.rust }} test
+        working-directory: rust
+
+  rust-qualite:
+    name: Rust, format et clippy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+      - run: cargo +stable fmt --check
+        working-directory: rust
+      - run: cargo +stable clippy --all-targets -- -D warnings
+        working-directory: rust
+
+  rust-paquet:
+    name: crates.io, caisse construite et rejouée
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - name: cargo package (construit la caisse, puis la compile seule)
+        run: cargo +stable package
+        working-directory: rust
+      - name: Extraire la caisse loin du dépôt, et la rejouer
+        env:
+          KAAYEZI_CONFORMITE: ${{ github.workspace }}/conformite
+        run: |
+          essai="$RUNNER_TEMP/essai"
+          mkdir "$essai"
+          tar -xzf rust/target/package/kaayezi-phone-*.crate -C "$essai"
+          cd "$essai"/kaayezi-phone-*
+          cargo +stable test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paquet-crates
+          path: rust/target/package/*.crate
+          if-no-files-found: error
+
+  go:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.21 : la version minimale promise (go.mod).
+        go: ["1.21", "stable"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Format, vet et tests
+        working-directory: go
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; echo "::error::gofmt -w ."; exit 1; }
+          go vet ./...
+          go test ./...
+      - name: Le module seul, tel que le proxy Go le livre (go/ sans le reste du dépôt)
+        env:
+          KAAYEZI_CONFORMITE: ${{ github.workspace }}/conformite
+        run: |
+          cp -r go "$RUNNER_TEMP/module"
+          cd "$RUNNER_TEMP/module"
+          go test ./...
+
   python-construire:
     name: PyPI, construction
     runs-on: ubuntu-24.04
