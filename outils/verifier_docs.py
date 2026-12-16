@@ -3,7 +3,7 @@
 
     python3 outils/verifier_docs.py
 
-Chaque llms.txt (les trois bibliothèques et le serveur MCP) doit citer chaque code de `reason`, de `warnings` et de
+Chaque llms.txt (les cinq bibliothèques et le serveur MCP) doit citer chaque code de `reason`, de `warnings` et de
 `confidence`, et chacune des seize clés de la réponse. Les codes se lisent
 dans le code lui-même : les types `Reason` et `Warning` du paquet npm, la
 constante CONFIDENCES du paquet Python. Une doc qui oublie un code ajouté
@@ -18,7 +18,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 DOCS = [RACINE / "js" / "llms.txt", RACINE / "php" / "llms.txt", RACINE / "python" / "src" / "kaayezi_phone" / "llms.txt",
-        RACINE / "mcp" / "llms.txt"]
+        RACINE / "rust" / "llms.txt", RACINE / "go" / "llms.txt", RACINE / "mcp" / "llms.txt"]
 CLES = ["input", "valid", "reason", "country", "flag", "e164", "national", "display", "type", "range", "operator",
         "mobile_money", "ported", "suggestion", "warnings", "referential_version"]
 

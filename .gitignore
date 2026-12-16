@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 # Une version téléchargée mais pas encore vérifiée.
 /donnees/*.tmp
+/rust/target/
+/rust/Cargo.lock

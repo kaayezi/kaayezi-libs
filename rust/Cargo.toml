@@ -1,0 +1,20 @@
+[package]
+name = "kaayezi-phone"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Validate, normalize and classify phone numbers offline (operator, Mobile Money rail), from the Kaayezi open referential."
+license = "MIT AND CC-BY-4.0"
+readme = "README.md"
+homepage = "https://github.com/kaayezi/kaayezi-libs"
+repository = "https://github.com/kaayezi/kaayezi-libs"
+documentation = "https://docs.rs/kaayezi-phone"
+keywords = ["phone", "e164", "validation", "mobile-money", "offline"]
+categories = ["parser-implementations", "localization", "value-formatting"]
+include = ["/Cargo.toml", "/README.md", "/LICENSE", "/llms.txt", "/src/**", "/donnees/**", "/tests/**"]
+
+# Aucune dépendance, ni à l'exécution ni au développement (AGENTS.md, règle 4).
+[dependencies]
+
+[lib]
+name = "kaayezi_phone"

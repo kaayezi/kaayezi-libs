@@ -1,0 +1,186 @@
+# kaayezi-libs/go/phone
+
+> Valider, normaliser et classer un numéro de téléphone hors ligne : type,
+> opérateur, rail Mobile Money, confiance de la plage. · Validate, normalize
+> and classify a phone number offline: type, operator, Mobile Money rail,
+> range confidence. Go 1.21+, standard library only. No network call, no
+> API key, no account.
+
+Ce fichier est écrit pour les agents de code ; il est livré dans le module
+(`llms.txt` à sa racine, dans le cache des modules). · This file is written
+for coding agents; it ships at the root of the module.
+
+## Preview · Préversion
+
+Every 0.x release is a **preview**. It embeds one country, Cameroon,
+referential version `CM 2026.11.0` (dated 2026-11-24): the **seed**
+(`origin: "seed"` in the embedded versions), compiled from the regulator's
+numbering plan, public databases and two field observations, before any
+field verification. Of its 108 prefixes, none is `assigned`: 63
+`regulator_only`, 32 `contested`, 11 `unassigned`, 2 `observed`. When you
+use or explain a result, say that the data is a preview and give
+`range.confidence`; never present `operator` or `mobile_money` as
+confirmed. · Chaque version 0.x est une **préversion** : elle embarque la
+graine camerounaise `CM 2026.11.0` (datée du 2026-11-24), avant toute
+vérification de terrain ; aucun préfixe n'y est `assigned`. Dites-le à
+l'utilisateur.
+
+## Install
+
+```bash
+go get github.com/kaayezi/kaayezi-libs/go@latest
+```
+
+The module is `github.com/kaayezi/kaayezi-libs/go`; the package is
+`github.com/kaayezi/kaayezi-libs/go/phone`, named `phone`.
+
+## Use
+
+```go
+import "github.com/kaayezi/kaayezi-libs/go/phone"
+
+// Countries embedded in the installed version, and their referential version.
+phone.EmbeddedVersions() // [{Country: "CM", Version: "CM 2026.11.0", SHA256: "…", PublishedAt: "…", Origin: "seed"}]
+
+// Country = ISO 3166-1 alpha-2. Required for a national input; "" is fine for "+<calling code>…".
+answer := phone.Lookup(userInput, "CM")
+
+switch {
+case answer.Valid:
+	save(answer.E164)     // store E.164
+	show(answer.Display)  // display the international format
+case answer.Reason == phone.ReasonLegacyFormat, answer.Reason == phone.ReasonUnexpectedLeadingZero:
+	askToConfirm(answer.Suggestion) // never apply it silently
+default:
+	reject(answer.Reason) // branch on the code, never on a message
+}
+
+// The answer of the Kaayezi API, as JSON, every key in order:
+body, _ := json.Marshal(answer)
+```
+
+Fresher data than the installed release, or your own export (format 1):
+
+```go
+referential, err := phone.FromFiles("/path/to/CM.json") // one file per country
+// or phone.New(jsonBytes, ...)
+referential.Countries()                // ["CM"]
+referential.Lookup(userInput, "CM")    // same answer shape
+```
+
+`New` and `FromFiles` return an `*InvalidExportError` (use `errors.As`) on
+any export that does not match format 1, or on two exports for the same
+country or calling code: nothing is loaded. Unlike the dynamic packages, a
+`momo_rail` that is neither a string nor null is refused too. Build it once
+and share it between goroutines; lookups are pure.
+
+## Rules for agents · Règles pour les agents
+
+1. Branch on `reason` and `warnings` codes. They are stable and never
+   translated. Do not parse any text.
+2. `Valid` false always comes with a `Reason`; `Valid` true always with an
+   empty `Reason` (`null` in JSON).
+3. `ported` is always null offline: `Ported` is a `*bool` that stays `nil`.
+   `nil` means "unknown", never "not ported". Do not test
+   `*answer.Ported == false`.
+4. `suggestion` is a proposal (legacy length, unexpected leading 0). Show it
+   to the user; never replace their input with it silently.
+5. `operator` and `mobile_money` come from the number prefix
+   (`basis: "prefix"`). A ported number keeps its original operator here.
+   Do not use them to route money without the user's confirmation.
+6. Check `range.confidence` before trusting `operator`: see the table below.
+7. `COUNTRY_UNKNOWN` means the country is not in the loaded data. Check
+   `EmbeddedVersions()` rather than guessing.
+8. Do not log or store raw numbers you do not need. The library itself
+   writes nothing and calls nothing.
+9. Keep the attribution of the data (CC BY 4.0): see Data below.
+
+## Answer · Réponse
+
+`Result`, a struct with every key of the API. In Go, an **empty string
+stands for null**: none of these values can be empty when known. Only
+`National` is a `*string`, because an empty national number is a real
+answer. `Range`, `Operator`, `MobileMoney` and `Ported` are pointers, `nil`
+when unknown. `json.Marshal(answer)` writes every key, in this order,
+`null` when unknown. The codes are typed strings with constants
+(`phone.ReasonLegacyFormat`, `phone.WarningSourcesDisagree`,
+`phone.ConfidenceAssigned`, `phone.TypeMobile`, `phone.StateClosed`,
+`phone.SourceField`, `phone.BasisPrefix`).
+
+| Key | Go field | Type | Meaning |
+|---|---|---|---|
+| `input` | `Input` | `string` | The input, unchanged |
+| `valid` | `Valid` | `bool` | Allowed characters and length, in a known range that is not `unassigned` |
+| `reason` | `Reason` | `Reason` | Why it is not valid (table below); `""` when valid |
+| `country` | `Country` | `string` | ISO 3166-1 alpha-2 |
+| `flag` | `Flag` | `string` | Flag emoji computed from `country` |
+| `e164` | `E164` | `string` | `+<calling code><national number>`, only when valid |
+| `national` | `National` | `*string` | National significant digits, as soon as they are isolated |
+| `display` | `Display` | `string` | International display format, only when valid |
+| `type` | `Type` | `NumberType` | `mobile`, `fixed_line`, `special`, `short_code` |
+| `range` | `Range` | `*Range` | `{ Prefix, Confidence, Sources }` |
+| `operator` | `Operator` | `*Operator` | `{ Code, Name, State, Basis }`; `state`: `active`, `troubled`, `closed`, `absorbed` |
+| `mobile_money` | `MobileMoney` | `*MobileMoney` | `{ Rail, Basis }` |
+| `ported` | `Ported` | `*bool` | Always `nil` offline |
+| `suggestion` | `Suggestion` | `string` | Proposed corrected input, never applied |
+| `warnings` | `Warnings` | `[]Warning` | Remarks on a valid number (table below) |
+| `referential_version` | `ReferentialVersion` | `string` | The referential version that answered, e.g. `"CM 2026.11.0"` |
+
+### `reason`
+
+| Code | FR | EN |
+|---|---|---|
+| `EMPTY_INPUT` | Rien à lire | Nothing to read |
+| `INVALID_CHARACTERS` | Autre chose que des chiffres, espaces, `-` `.` `(` `)` `/` et un `+` en tête | Anything but digits, spaces, `-` `.` `(` `)` `/` and a leading `+` |
+| `COUNTRY_REQUIRED` | Saisie nationale sans pays | National input without a country |
+| `COUNTRY_UNKNOWN` | Pays ou indicatif absent des données chargées | Country or calling code not in the loaded data |
+| `UNEXPECTED_LEADING_ZERO` | Un 0 devant, dans un pays sans préfixe national ; voir `suggestion` | A leading 0 in a country without trunk prefix; see `suggestion` |
+| `SHORT_CODE` | Numéro court (`type` vaut `short_code`) | Short code (`type` is `short_code`) |
+| `LEGACY_FORMAT` | Ancienne longueur ; voir `suggestion` | Legacy length; see `suggestion` |
+| `NUMBER_TOO_SHORT` | Trop court | Too short |
+| `NUMBER_TOO_LONG` | Trop long | Too long |
+| `INVALID_LENGTH` | Longueur hors de celles du pays ou de la plage | Length not allowed for the country or range |
+| `RANGE_UNKNOWN` | Aucune plage connue ne commence ce numéro | No known range starts this number |
+| `RANGE_UNASSIGNED` | La plage existe et n'est pas attribuée | The range exists and is not assigned |
+
+### `warnings`
+
+| Code | FR | EN |
+|---|---|---|
+| `COUNTRY_FROM_CALLING_CODE` | Le pays donné contredit l'indicatif ; l'indicatif l'emporte | The given country contradicts the calling code; the calling code wins |
+| `TRUNK_PREFIX_IN_INTERNATIONAL` | Préfixe national après l'indicatif, retiré | Trunk prefix after the calling code, removed |
+| `RANGE_NOT_IN_REGULATOR_PLAN` | Plage vue en service, absente du plan du régulateur | Range seen in use, absent from the regulator's plan |
+| `SOURCES_DISAGREE` | Les sources de la plage se contredisent | The range's sources disagree |
+| `OPERATOR_TROUBLED` | Opérateur en difficulté | Operator in difficulty |
+| `OPERATOR_CLOSED` | Opérateur fermé | Operator closed |
+| `OPERATOR_ABSORBED` | Opérateur absorbé par un autre | Operator absorbed by another |
+
+### `range.confidence`
+
+| Code | FR | EN |
+|---|---|---|
+| `assigned` | Le régulateur l'attribue, et une preuve du réseau, de l'opérateur ou du terrain le confirme | The regulator assigns it, and network, operator or field evidence confirms it |
+| `observed` | Vue en service (réseau ou terrain), le régulateur ne dit rien | Seen in use (network or field), the regulator says nothing |
+| `regulator_only` | Seul le plan du régulateur en parle | Only the regulator's plan mentions it |
+| `contested` | Deux preuves valides se contredisent | Two valid pieces of evidence disagree |
+| `unassigned` | Aucun usage connu, le régulateur la dit disponible | No known use, the regulator lists it as available |
+
+`range.sources` lists the kinds of evidence: `network`, `operator`,
+`regulator`, `field`, `public_database`, `user_report`.
+
+## API
+
+`Lookup(number, country string) Result`, `Embedded() *Referential` (built
+once), `EmbeddedVersions() []EmbeddedVersion`, `New(documents ...[]byte)`,
+`FromFiles(paths ...string)`, `(*Referential).Lookup(number, country)`,
+`(*Referential).Countries()`, `Result.MarshalJSON()`,
+`InvalidExportError`. `country` is `""` when unknown. Everything else is
+private.
+
+## Data · Données
+
+The referential is embedded in the package and updated by new package
+releases: keep the package up to date (Dependabot, Renovate). The data is
+under CC BY 4.0: credit "Kaayezi" with the referential version
+(`referential_version`) wherever you redistribute it. Wrong data is
+reported to Kaayezi, never patched locally.

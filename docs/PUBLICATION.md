@@ -5,8 +5,9 @@
 > GitHub et de l'annuaire officiel des serveurs MCP. Une interface change : un libellé qui ne correspond plus se
 > signale ici, par une demande de fusion.
 
-**Le principe.** Un seul dépôt GitHub, trois registres, **une étiquette
-`vX.Y.Z` = une version de chaque paquet** : les trois bibliothèques et le
+**Le principe.** Un seul dépôt GitHub, cinq registres, **une étiquette
+`vX.Y.Z` = une version de chaque paquet** (plus `go/vX.Y.Z` sur le même
+commit, pour le module Go) : les cinq bibliothèques et le
 serveur MCP `kaayezi-mcp`, qui dépend de `kaayezi-phone` à la même
 version exacte. Aucun jeton n'est stocké nulle
 part :
@@ -18,6 +19,8 @@ part :
 | npm | `kaayezi-mcp` | Comme `kaayezi-phone`, juste après lui : la première version à la main (B8), ensuite par étapes depuis la CI. Il n'a rien à construire (JavaScript tel quel) |
 | Annuaire MCP | `io.github.kaayezi/mcp` | Facultatif, après npm : une fiche (`mcp/server.json`) envoyée par `mcp-publisher` (B10). L'annuaire n'héberge que la fiche, jamais le paquet |
 | Packagist | `kaayezi/phone` | Lit l'étiquette git par son crochet GitHub : rien à lancer. `composer.json` est à la racine du dépôt ; `.gitattributes` ne laisse partir que le paquet PHP (`outils/verifier_paquet_php.py` le contrôle) |
+| crates.io | `kaayezi-phone` | La **première** version à la main (crates.io l'exige : une caisse doit exister avant qu'on lui déclare une publication de confiance). Ensuite : publication de confiance (OIDC) depuis `publication.yml`, après l'approbation dans l'environnement `crates` (partie G) |
+| Proxy Go | `github.com/kaayezi/kaayezi-libs/go` | Aucun compte : le proxy Go lit l'étiquette `go/vX.Y.Z` (le module vit dans `go/`, son étiquette en porte le préfixe), et pkg.go.dev le montre ensuite (partie G) |
 
 Les noms ci-dessous (`kaayezi`, `kaayezi-libs`, `publication.yml`, `npm`,
 `pypi`, `kaayezi-mcp`, `io.github.kaayezi/mcp`) sont écrits dans le dépôt
@@ -442,9 +445,10 @@ version suivante, pas avant.
 1. Les changements arrivent par demandes de fusion ; pour des données :
    B1, avec le nouveau libellé.
 2. Sur une branche : `python3 outils/version.py X.Y.Z` (les deux paquets
-   npm et le verrou, PyPI, `mcp/server.json`), la section `## [X.Y.Z] · date` du `CHANGELOG.md`, demande de
+   npm et le verrou, PyPI, `rust/Cargo.toml`, `mcp/server.json`), la section `## [X.Y.Z] · date` du `CHANGELOG.md`, demande de
    fusion, CI verte, fusion.
-3. B6 avec `vX.Y.Z`, puis approuver `pypi` et `npm` dans **Actions**, puis
+3. B6 avec `vX.Y.Z` **et `go/vX.Y.Z`** sur le même commit (G3), puis
+   approuver `pypi`, `npm` et `crates` dans **Actions**, puis
    **Approve** dans **Staged Packages** sur npmjs.com (la bibliothèque,
    puis le serveur MCP). Packagist suit seul. Si le serveur est dans
    l'annuaire MCP : B10, étape 3, pour la nouvelle version.
@@ -498,6 +502,99 @@ publication, donc une nouvelle version corrective.
   deux jours sans publication est périmé : le supprimer et le recréer.
 - **PyPI refuse l'éditeur** : l'environnement GitHub doit s'appeler
   exactement `pypi`, et le flux `publication.yml`.
+
+---
+
+## Partie G · Rust et Go, la première version
+
+> Écrite le 2026-12-16, avec l'arrivée de `rust/` et `go/`, d'après la
+> documentation de crates.io (publication de confiance) et du proxy Go. Rien
+> de cette partie n'a encore été joué : un libellé qui ne correspond plus se
+> corrige ici.
+
+Les deux bibliothèques partent avec la **première version qui suit la
+0.1.0**, au même numéro que les autres paquets ; elles embarquent la même
+graine.
+
+### G1. GitHub : l'étiquette du module Go et l'environnement `crates`
+
+1. **Settings, Rules, Rulesets**, le jeu `versions` (B3), **Target tags** :
+   **Add target**, **Include by pattern**, `go/v*`, puis **Save changes**.
+   Sans cela, l'étiquette du module Go n'a aucune protection.
+2. **Settings, Environments, New environment** : `crates`, réglé comme
+   `pypi` et `npm` (B4), avec le motif d'étiquette `v*`.
+
+### G2. crates.io : le compte et la première publication, à la main
+
+1. <https://crates.io>, **Log in with GitHub**, avec le compte du
+   mainteneur. **Account Settings** : une adresse e-mail **vérifiée**
+   (crates.io refuse de publier sans elle).
+2. **Account Settings, API Tokens, New Token** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Name | `kaayezi-phone premiere version` |
+   | Expiration | **7 days** |
+   | Scopes | **publish-new** seulement |
+   | Crates | `kaayezi-phone` |
+
+3. Sur le commit étiqueté (après G3), dans `rust/` :
+
+   ```bash
+   cargo login            # colle le jeton, gardé dans ~/.cargo/credentials.toml
+   cargo publish --dry-run
+   cargo publish
+   cargo logout           # efface le jeton du poste
+   ```
+
+   Puis sur crates.io, **API Tokens** : **Revoke** sur ce jeton.
+4. Page de la caisse, **Settings, Trusted Publishing, Add** :
+
+   | Champ | Valeur |
+   |---|---|
+   | Publisher | **GitHub** |
+   | Repository owner | `kaayezi` |
+   | Repository name | `kaayezi-libs` |
+   | Workflow filename | `publication.yml` |
+   | Environment | `crates` |
+
+5. GitHub, **Settings, Secrets and variables, Actions, Variables** :
+   `CRATES_PUBLICATION` = `automatique`. Les versions suivantes partent
+   seules, après l'approbation de l'environnement `crates`.
+
+**Une version publiée sur crates.io ne s'efface pas** : `cargo yank` la
+retire des nouvelles résolutions, rien de plus.
+
+### G3. Go : l'étiquette du module
+
+Le module vit dans `go/` : le proxy Go ne le lit que sous une étiquette
+préfixée, `go/vX.Y.Z`, posée **sur le même commit** que `vX.Y.Z`.
+
+```bash
+git tag -a go/vX.Y.Z -m "go/vX.Y.Z" vX.Y.Z^{}
+git push origin go/vX.Y.Z
+```
+
+Puis faire connaître la version au proxy, et donc à pkg.go.dev :
+
+```bash
+GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod go list -m github.com/kaayezi/kaayezi-libs/go@vX.Y.Z
+```
+
+**Une version vue par le proxy Go y reste pour toujours**, même si
+l'étiquette est retirée : on n'étiquette qu'un commit de `main` déjà vert,
+comme pour Packagist. Une version fautive se signale par une directive
+`retract` dans `go/go.mod` à la version suivante.
+
+### G4. Vérifier
+
+```bash
+cargo search kaayezi-phone                     # la version attendue
+cd "$(mktemp -d)" && go mod init essai && go get github.com/kaayezi/kaayezi-libs/go@vX.Y.Z
+```
+
+Et <https://pkg.go.dev/github.com/kaayezi/kaayezi-libs/go/phone>, qui doit
+reconnaître la licence (MIT pour le code, CC BY 4.0 pour les données).
 
 ---
 

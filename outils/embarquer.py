@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Recopie donnees/ et les licences dans les trois paquets, ou vérifie qu'ils sont à jour.
+"""Recopie donnees/ et les licences dans les cinq bibliothèques, ou vérifie qu'elles sont à jour.
 
     python3 outils/embarquer.py             # recopie
     python3 outils/embarquer.py --verifier  # contrôle seulement (sortie 1 si un paquet a dérivé)
 
 donnees/ est la seule source. Chaque paquet en reçoit une copie qui voyage
-avec lui : php/donnees/ et python/src/kaayezi_phone/donnees/ reçoivent les
-fichiers tels quels ; js/donnees/index.js les reçoit en module ESM, pour se
-charger partout (Node, navigateur, empaqueteur) sans lire de fichier.
+avec lui : php/donnees/, python/src/kaayezi_phone/donnees/, rust/donnees/ et
+go/phone/donnees/ reçoivent les fichiers tels quels ; js/donnees/index.js les
+reçoit en module ESM, pour se charger partout (Node, navigateur, empaqueteur)
+sans lire de fichier. Rust les inclut à la compilation par
+rust/donnees/embarque.rs, écrit ici ; Go par `//go:embed donnees`, qui n'a
+besoin d'aucun fichier généré.
 
 Avant toute copie, chaque export est revérifié : empreinte du manifeste,
 origine `publication`, chargement par la bibliothèque Python. Un pays fictif
@@ -31,8 +34,10 @@ sys.path.insert(0, str(RACINE / "python" / "src"))
 from kaayezi_phone import Referential  # noqa: E402
 from version import lire as lire_version  # noqa: E402
 
-COPIES = [RACINE / "php" / "donnees", RACINE / "python" / "src" / "kaayezi_phone" / "donnees"]
+COPIES = [RACINE / "php" / "donnees", RACINE / "python" / "src" / "kaayezi_phone" / "donnees",
+          RACINE / "rust" / "donnees", RACINE / "go" / "phone" / "donnees"]
 MODULE_JS = RACINE / "js" / "donnees" / "index.js"
+MODULE_RUST = RACINE / "rust" / "donnees" / "embarque.rs"
 
 
 def lire_et_verifier() -> tuple[dict, dict[str, bytes]]:
@@ -77,11 +82,22 @@ def attendus(manifeste: dict, fichiers: dict[str, bytes]) -> dict[Path, bytes]:
         f"export const documents = [{documents}];\n"
     ).encode("utf-8")
     sortie[MODULE_JS.parent / "LICENSE"] = licence
+    inclusions = "".join(f'    include_str!("{nom}"),\n' for nom in fichiers)
+    sortie[MODULE_RUST] = (
+        "// Généré par outils/embarquer.py depuis donnees/ : ne pas modifier à la main.\n"
+        "// Données sous CC BY 4.0 (LICENSE de ce dossier) ; empreintes : celles des fichiers de donnees/.\n"
+        "\n"
+        "/// Le manifeste des versions embarquées.\n"
+        'pub(crate) const MANIFEST: &str = include_str!("manifest.json");\n'
+        "\n"
+        "/// Les exports embarqués, dans l'ordre du manifeste.\n"
+        f"pub(crate) const EXPORTS: &[&str] = &[\n{inclusions}];\n"
+    ).encode("utf-8")
     # La licence MIT du code voyage aussi avec chaque paquet : les registres la
     # lisent à sa racine. Le paquet PHP est la racine du dépôt (composer.json) :
-    # il porte déjà LICENSE.
+    # il porte déjà LICENSE. Le module Go a sa racine dans go/.
     code = (RACINE / "LICENSE").read_bytes()
-    for paquet in ("js", "python"):
+    for paquet in ("js", "python", "rust", "go"):
         sortie[RACINE / paquet / "LICENSE"] = code
     return sortie
 

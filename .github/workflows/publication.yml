@@ -1,6 +1,6 @@
 # Publier une version : pousser l'étiquette vX.Y.Z sur un commit de main
 # déjà vert. Rien ne part sans la CI complète ; chaque registre attend
-# l'approbation d'un mainteneur dans son environnement GitHub (npm, pypi).
+# l'approbation d'un mainteneur dans son environnement GitHub (npm, pypi, crates).
 #
 # - PyPI : publication de confiance (OIDC), sans jeton.
 # - npm : publication par étapes (`npm stage publish`, OIDC), à approuver
@@ -8,9 +8,16 @@
 #   d'abord, puis kaayezi-mcp, qui en dépend à la même version. Ce travail ne
 #   tourne que si la variable NPM_PUBLICATION vaut `automatique` : la toute
 #   première version se publie à la main (docs/PUBLICATION.md).
+# - crates.io : publication de confiance (OIDC), un jeton de trente minutes
+#   échangé au moment même. Ce travail ne tourne que si la variable
+#   CRATES_PUBLICATION vaut `automatique` : comme sur npm, la toute première
+#   version se publie à la main (docs/PUBLICATION.md, partie G).
 # - Packagist : rien à faire ici, il lit l'étiquette par son crochet GitHub.
+# - Go : rien à faire ici non plus. Le proxy Go lit l'étiquette `go/vX.Y.Z`,
+#   poussée par le mainteneur avec `vX.Y.Z`, sur le même commit.
 #
-# Le nom de ce fichier est déclaré chez npm et PyPI : ne pas le renommer.
+# Le nom de ce fichier est déclaré chez npm, PyPI et crates.io : ne pas le
+# renommer.
 
 name: Publication
 
@@ -102,10 +109,34 @@ jobs:
             npm stage publish --ignore-scripts
           done
 
+  crates:
+    name: crates.io
+    needs: ci
+    if: vars.CRATES_PUBLICATION == 'automatique'
+    runs-on: ubuntu-24.04
+    environment:
+      name: crates
+      url: https://crates.io/crates/kaayezi-phone
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: jeton
+      - name: Publier la caisse, construite depuis le commit étiqueté et testée par la CI
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.jeton.outputs.token }}
+        run: cargo +stable publish
+        working-directory: rust
+
   github:
     name: Note de version GitHub
-    needs: [pypi, npm]
-    if: ${{ always() && needs.pypi.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.npm.result) }}
+    needs: [pypi, npm, crates]
+    if: ${{ always() && needs.pypi.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.npm.result) && contains(fromJSON('["success", "skipped"]'), needs.crates.result) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write

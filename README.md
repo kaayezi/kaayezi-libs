@@ -14,6 +14,8 @@ compte : le référentiel est dans le paquet.
 | JavaScript, TypeScript (Node 18 ou plus, navigateurs) | `npm install kaayezi-phone` | [`js/`](js/README.md) |
 | PHP 8.1 ou plus | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9 ou plus | `pip install kaayezi-phone` | [`python/`](python/README.md) |
+| Rust 1.70 ou plus (à la prochaine version) | `cargo add kaayezi-phone` | [`rust/`](rust/README.md) |
+| Go 1.21 ou plus (à la prochaine version) | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
 
 > **Préversion 0.1.0.** Chaque paquet embarque un seul pays, le Cameroun, dans
 > la version `CM 2026.11.0` du référentiel, datée du 2026-11-24 : **la
@@ -31,7 +33,7 @@ Chaque bibliothèque est **autonome** : aucune dépendance à l'exécution,
 aucun code partagé, ses propres données embarquées. Ils ne partagent que ce
 dépôt, leur numéro de version et les jeux de conformité
 ([`conformite/`](conformite/)) que chacun doit réussir : à la même saisie,
-les trois rendent la même réponse, celle de l'API Kaayezi
+les cinq rendent la même réponse, celle de l'API Kaayezi
 (`POST /v1/numbers/lookup`).
 
 **Pour les assistants et les agents d'IA** : le serveur MCP
@@ -81,6 +83,8 @@ the package.
 | JavaScript, TypeScript (Node 18+, browsers) | `npm install kaayezi-phone` | [`js/`](js/README.md) |
 | PHP 8.1+ | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9+ | `pip install kaayezi-phone` | [`python/`](python/README.md) |
+| Rust 1.70+ (next release) | `cargo add kaayezi-phone` | [`rust/`](rust/README.md) |
+| Go 1.21+ (next release) | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
 
 > **Preview 0.1.0.** Each package embeds a single country, Cameroon, in
 > referential version `CM 2026.11.0`, dated 2026-11-24: **the seed**
@@ -96,7 +100,7 @@ the package.
 Each library is **standalone**: no runtime dependency, no shared code, its
 own embedded data. They only share this repository, their version number
 and the conformance sets ([`conformite/`](conformite/)) each must pass: given
-the same input, all three return the same answer, the one of the Kaayezi API
+the same input, all five return the same answer, the one of the Kaayezi API
 (`POST /v1/numbers/lookup`).
 
 **For AI assistants and agents**: the MCP server
