@@ -441,19 +441,24 @@ publication, donc une nouvelle version corrective.
 
 ## Partie E · Avant de rendre le dépôt public
 
-- [ ] L'adresse de contact est écrite dans `CODE_OF_CONDUCT.md`.
-- [ ] Le texte officiel de CC BY 4.0 (`legalcode.txt` de creativecommons.org)
-      est dans `donnees/LICENSE` (un téléchargement : avec l'accord de Doumba Jean Calvain).
-- [ ] L'adresse publique de l'API remplace `<hôte de l'API>` là où elle
-      manque.
-- [ ] `python3 outils/verifier_conformite.py` dit « Zéro écart » sur le
-      poste des mainteneurs.
-- [ ] Aucun export d'un vrai pays dans l'histoire git, hors la graine
+- [ ] L'adresse de contact est écrite dans `CODE_OF_CONDUCT.md` : une boîte
+      propre à Kaayezi, créée par Doumba Jean Calvain (choix du 2026-12-16).
+- [x] La licence des données : `donnees/LICENSE` donne l'adresse du texte
+      officiel de CC BY 4.0, ce que la licence elle-même accepte (section
+      3(a)(1)(C) : « the text of, or the URI or hyperlink to »). Recopier le
+      texte entier reste possible plus tard, avec un téléchargement accordé.
+- [x] `<hôte de l'API>` ne reste que dans la marche à suivre de la version
+      qui embarquera une publication (B1, D) : la préversion n'en a pas
+      besoin (vérifié le 2026-12-16).
+- [x] `python3 outils/verifier_conformite.py` dit « Zéro écart » sur le
+      poste des mainteneurs (2026-12-16).
+- [x] Aucun export d'un vrai pays dans l'histoire git, hors la graine
       `CM 2026.11.0` de la préversion (décision du 2026-12-11) :
-      `git log --all --stat -- donnees/`.
-- [ ] Doumba Jean Calvain sait que le nom Kaayezi n'est pas encore protégé
-      (recherche d'antériorité OAPI, domaines non achetés) : un dépôt public
-      et des paquets publiés montrent le nom à tous.
+      `git log --all --stat -- donnees/` (vérifié le 2026-12-16).
+- [x] Le nom Kaayezi n'est pas encore protégé (recherche d'antériorité
+      OAPI, domaines non achetés) : Doumba Jean Calvain le sait et a choisi
+      le 2026-12-16 de publier sans attendre, en acceptant qu'un dépôt
+      public et des paquets publiés montrent le nom à tous.
 
 ---
 
