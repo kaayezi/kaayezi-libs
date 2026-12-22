@@ -21,6 +21,13 @@ their version number.
   embeds the seed, and refuses an export whose `momo_rail` is neither a
   string nor null.
 
+### Corrigé · Fixed
+
+- Go : lancés hors du dépôt (`go test all` chez qui installe le module), les
+  deux tests qui lisent les cas de conformité se sautent au lieu d'échouer. ·
+  Go: outside the repository, the two tests that read the conformance cases
+  are skipped instead of failing.
+
 ## [0.1.0, Go] · 2026-12-22 (`go/v0.1.0`)
 
 Le même numéro et la même graine que la 0.1.0 des autres paquets, sur un
