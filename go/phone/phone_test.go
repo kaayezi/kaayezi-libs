@@ -5,7 +5,8 @@
 // KAAYEZI_CONFORMITE désigne un autre dossier de conformité (un jeu plus
 // complet tenu par les mainteneurs, ou celui du dépôt quand on rejoue le
 // module tel que le proxy Go le livre) ; un jeu dont un export manque est
-// sauté, et dit.
+// sauté, et dit. Hors du dépôt et sans cette variable, les cas ne sont pas
+// là (le module ne les emporte pas) : ces tests se sautent, et le disent.
 package phone
 
 import (
@@ -29,6 +30,18 @@ func dossier() string {
 	return filepath.Join("..", "..", "conformite")
 }
 
+// Chez qui installe le module (`go test all`), le dossier du dépôt n'existe
+// pas. Un dossier désigné mais absent reste, lui, un échec.
+func exigeLesCas(t *testing.T) {
+	t.Helper()
+	if os.Getenv("KAAYEZI_CONFORMITE") != "" {
+		return
+	}
+	if _, err := os.Stat(dossier()); errors.Is(err, os.ErrNotExist) {
+		t.Skip("hors du dépôt : KAAYEZI_CONFORMITE désigne le dossier des cas")
+	}
+}
+
 func decode(t *testing.T, content []byte) any {
 	t.Helper()
 	decoder := json.NewDecoder(bytes.NewReader(content))
@@ -50,6 +63,7 @@ func lire(t *testing.T, chemin string) any {
 }
 
 func TestChaqueCasRendLaReponseAttendue(t *testing.T) {
+	exigeLesCas(t)
 	jeux, _ := filepath.Glob(filepath.Join(dossier(), "cas", "*.json"))
 	joues := 0
 	for _, fichier := range jeux {
@@ -98,6 +112,7 @@ func TestChaqueCasRendLaReponseAttendue(t *testing.T) {
 }
 
 func TestLaReponseAToujoursLesMemesCles(t *testing.T) {
+	exigeLesCas(t)
 	xa, err := FromFiles(filepath.Join(dossier(), "exports", "XA.json"))
 	if err != nil {
 		t.Fatal(err)

@@ -508,13 +508,17 @@ publication, donc une nouvelle version corrective.
 ## Partie G · Rust et Go, la première version
 
 > Écrite le 2026-12-16, avec l'arrivée de `rust/` et `go/`, d'après la
-> documentation de crates.io (publication de confiance) et du proxy Go. Rien
-> de cette partie n'a encore été joué : un libellé qui ne correspond plus se
-> corrige ici.
+> documentation de crates.io (publication de confiance) et du proxy Go. Joués
+> le 2026-12-22 : G1 étape 1, G2 étapes 1 à 3, G3 et G4. **Restent, avant la
+> version suivante** : l'environnement `crates` (G1 étape 2), la publication
+> de confiance (G2 étape 4) et la variable `CRATES_PUBLICATION` (G2 étape 5).
+> Un libellé qui ne correspond plus se corrige ici.
 
-Les deux bibliothèques partent avec la **première version qui suit la
-0.1.0**, au même numéro que les autres paquets ; elles embarquent la même
-graine.
+Décidé par Doumba Jean Calvain le 2026-12-22 : les deux bibliothèques sortent
+**en 0.1.0**, le numéro et la graine des autres paquets, sans attendre la
+version suivante ni republier ceux qui ne changent pas. Exception de cette
+première fois : la caisse et `go/v0.1.0` partent de `4623646`, un commit
+plus récent que `v0.1.0`. Dès la version suivante, les deux étiquettes sont sur le même.
 
 ### G1. GitHub : l'étiquette du module Go et l'environnement `crates`
 
@@ -593,7 +597,9 @@ cargo search kaayezi-phone                     # la version attendue
 cd "$(mktemp -d)" && go mod init essai && go get github.com/kaayezi/kaayezi-libs/go@vX.Y.Z
 ```
 
-Et <https://pkg.go.dev/github.com/kaayezi/kaayezi-libs/go/phone>, qui doit
+Le premier `go get` peut attendre plus d'une minute, le temps que le proxy lise
+le dépôt : le relancer (vécu le 2026-12-22). Et
+<https://pkg.go.dev/github.com/kaayezi/kaayezi-libs/go/phone>, qui doit
 reconnaître la licence (MIT pour le code, CC BY 4.0 pour les données).
 
 ---

@@ -31,8 +31,8 @@ n'y est `assigned`. Dites-le à l'utilisateur.
 - [JavaScript, TypeScript](js/llms.txt): `npm install kaayezi-phone`, Node 18+, browsers; installed at `node_modules/kaayezi-phone/llms.txt`
 - [PHP](php/llms.txt): `composer require kaayezi/phone`, PHP 8.1+; installed at `vendor/kaayezi/phone/php/llms.txt`
 - [Python](python/src/kaayezi_phone/llms.txt): `pip install kaayezi-phone`, Python 3.9+; installed in the `kaayezi_phone` module folder
-- [Rust](rust/llms.txt): `cargo add kaayezi-phone`, Rust 1.70+; at the root of the crate (from the next release)
-- [Go](go/llms.txt): `go get github.com/kaayezi/kaayezi-libs/go`, Go 1.21+, package `phone`; at the root of the module (from the next release)
+- [Rust](rust/llms.txt): `cargo add kaayezi-phone`, Rust 1.70+; at the root of the crate
+- [Go](go/llms.txt): `go get github.com/kaayezi/kaayezi-libs/go`, Go 1.21+, package `phone`; at the root of the module
 
 ## MCP server
 
