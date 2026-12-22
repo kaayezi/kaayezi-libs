@@ -15,17 +15,31 @@ their version number.
   la réponse typée (`LookupResult`, codes en énumérations) et
   `LookupResult::to_json()` aux clés de l'API. · The Rust library, the
   `kaayezi-phone` crate (Rust 1.70+, no dependency, no `unsafe`).
+- Comme la bibliothèque Go, elle rejoue les jeux de conformité, embarque la
+  graine `CM 2026.11.0` et refuse un export dont le `momo_rail` n'est ni une
+  chaîne ni null. · Like the Go library, it replays the conformance sets,
+  embeds the seed, and refuses an export whose `momo_rail` is neither a
+  string nor null.
+
+## [0.1.0, Go] · 2026-12-22 (`go/v0.1.0`)
+
+Le même numéro et la même graine que la 0.1.0 des autres paquets, sur un
+commit plus récent. · Same number and same seed as the other packages'
+0.1.0, on a later commit.
+
+### Ajouté · Added
+
 - La bibliothèque Go, le module `github.com/kaayezi/kaayezi-libs/go`, paquet
   `phone` (Go 1.21 ou plus, bibliothèque standard seulement) : `Lookup`,
   `New`, `FromFiles`, `EmbeddedVersions`, et `json.Marshal` de la réponse aux
   clés de l'API. · The Go library, module
   `github.com/kaayezi/kaayezi-libs/go`, package `phone` (Go 1.21+, standard
   library only).
-- Toutes deux rejouent les jeux de conformité et embarquent la même graine
-  `CM 2026.11.0` que les autres paquets. Typées, elles refusent un export
-  dont le `momo_rail` n'est ni une chaîne ni null, que les trois autres
-  recopient tel quel. · Both replay the conformance sets and embed the same
-  seed; being typed, they refuse an export whose `momo_rail` is neither a
+- Elle rejoue les jeux de conformité et embarque la même graine
+  `CM 2026.11.0` que les autres paquets. Typée, elle refuse un export dont
+  le `momo_rail` n'est ni une chaîne ni null, que PHP, TypeScript et Python
+  recopient tel quel. · It replays the conformance sets and embeds the same
+  seed; being typed, it refuses an export whose `momo_rail` is neither a
   string nor null.
 
 ## [0.1.0] · 2026-12-16

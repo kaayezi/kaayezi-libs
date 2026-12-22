@@ -15,7 +15,7 @@ compte : le référentiel est dans le paquet.
 | PHP 8.1 ou plus | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9 ou plus | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 | Rust 1.70 ou plus (à la prochaine version) | `cargo add kaayezi-phone` | [`rust/`](rust/README.md) |
-| Go 1.21 ou plus (à la prochaine version) | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
+| Go 1.21 ou plus | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
 
 > **Préversion 0.1.0.** Chaque paquet embarque un seul pays, le Cameroun, dans
 > la version `CM 2026.11.0` du référentiel, datée du 2026-11-24 : **la
@@ -84,7 +84,7 @@ the package.
 | PHP 8.1+ | `composer require kaayezi/phone` | [`php/`](php/README.md) |
 | Python 3.9+ | `pip install kaayezi-phone` | [`python/`](python/README.md) |
 | Rust 1.70+ (next release) | `cargo add kaayezi-phone` | [`rust/`](rust/README.md) |
-| Go 1.21+ (next release) | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
+| Go 1.21+ | `go get github.com/kaayezi/kaayezi-libs/go` | [`go/`](go/README.md) |
 
 > **Preview 0.1.0.** Each package embeds a single country, Cameroon, in
 > referential version `CM 2026.11.0`, dated 2026-11-24: **the seed**
