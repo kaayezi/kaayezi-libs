@@ -92,7 +92,10 @@ Rien de cette partie ne rend quoi que ce soit public.
 - **Actions permissions** : **Allow kaayezi, and select non-kaayezi,
   actions and reusable workflows**, cocher **Allow actions created by
   GitHub**, et dans la liste : `shivammathur/setup-php@*,
-  pypa/gh-action-pypi-publish@*`.
+  pypa/gh-action-pypi-publish@*, rust-lang/crates-io-auth-action@*`. Une
+  action extérieure ajoutée à un flux s'ajoute ici aussi : sinon GitHub
+  refuse de la lancer, et la CI des demandes de fusion ne voit rien pour
+  `publication.yml`, qui ne tourne que sur une étiquette.
 - Cocher **Require actions to be pinned to a full-length commit SHA**
   (toutes les actions du dépôt le sont déjà).
 - **Fork pull request workflows from outside collaborators** : **Require
@@ -508,10 +511,9 @@ publication, donc une nouvelle version corrective.
 ## Partie G · Rust et Go, la première version
 
 > Écrite le 2026-12-16, avec l'arrivée de `rust/` et `go/`, d'après la
-> documentation de crates.io (publication de confiance) et du proxy Go. Joués
-> le 2026-12-22 : G1 étape 1, G2 étapes 1 à 3, G3 et G4. **Restent, avant la
-> version suivante** : l'environnement `crates` (G1 étape 2), la publication
-> de confiance (G2 étape 4) et la variable `CRATES_PUBLICATION` (G2 étape 5).
+> documentation de crates.io (publication de confiance) et du proxy Go. Toute
+> la partie est jouée le 2026-12-22. La publication automatique de la caisse,
+> elle, n'a pas encore servi : la version suivante en sera le premier essai.
 > Un libellé qui ne correspond plus se corrige ici.
 
 Décidé par Doumba Jean Calvain le 2026-12-22 : les deux bibliothèques sortent
@@ -527,6 +529,8 @@ plus récent que `v0.1.0`. Dès la version suivante, les deux étiquettes sont s
    Sans cela, l'étiquette du module Go n'a aucune protection.
 2. **Settings, Environments, New environment** : `crates`, réglé comme
    `pypi` et `npm` (B4), avec le motif d'étiquette `v*`.
+3. **Settings, Actions, General** : `rust-lang/crates-io-auth-action@*` dans
+   la liste des actions permises (A3).
 
 ### G2. crates.io : le compte et la première publication, à la main
 
